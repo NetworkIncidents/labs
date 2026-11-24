@@ -1,0 +1,47 @@
+{
+  "lab": "ospf-exstart",
+  "title": "OSPF stuck in Exchange",
+  "ends": [
+    [
+      "h1",
+      "eth1",
+      "r1",
+      "eth2"
+    ],
+    [
+      "r1",
+      "eth1",
+      "r2",
+      "eth1"
+    ],
+    [
+      "r2",
+      "eth2",
+      "h2",
+      "eth1"
+    ]
+  ],
+  "checks": [
+    {
+      "node": "r1",
+      "cmd": "vtysh -c \"show ip ospf neighbor\"",
+      "expect": "Full",
+      "timeout": 90
+    },
+    {
+      "node": "r1",
+      "cmd": "vtysh -c \"show ip route ospf\"",
+      "expect": "10\\.0\\.2\\.0/24",
+      "timeout": 30
+    },
+    {
+      "node": "h1",
+      "cmd": "ping -c 1 -W 1 10.0.2.10",
+      "expect": " 0% packet loss",
+      "timeout": 30
+    }
+  ],
+  "pings": [
+    "h1:10.0.2.10"
+  ]
+}
