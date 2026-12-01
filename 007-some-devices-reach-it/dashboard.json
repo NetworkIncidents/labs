@@ -1,0 +1,50 @@
+{
+  "lab": "wrong-mask",
+  "title": "Some devices reach the NAS, some can't",
+  "ends": [
+    [
+      "pc",
+      "eth1",
+      "sw",
+      "eth1"
+    ],
+    [
+      "sw",
+      "eth2",
+      "nas",
+      "eth1"
+    ],
+    [
+      "sw",
+      "eth3",
+      "printer",
+      "eth1"
+    ],
+    [
+      "sw",
+      "eth4",
+      "tv",
+      "eth1"
+    ]
+  ],
+  "checks": [
+    {
+      "node": "pc",
+      "cmd": "ping -c1 -W1 10.0.10.60",
+      "expect": "1 received"
+    },
+    {
+      "node": "printer",
+      "cmd": "ping -c1 -W1 10.0.10.60",
+      "expect": "1 received"
+    },
+    {
+      "node": "tv",
+      "cmd": "ping -c1 -W1 10.0.10.60",
+      "expect": "1 received"
+    }
+  ],
+  "pings": [
+    "pc:10.0.10.60"
+  ]
+}
