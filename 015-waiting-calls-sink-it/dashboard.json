@@ -1,0 +1,46 @@
+{
+  "lab": "waiting-calls-sink-it",
+  "title": "Waiting calls sink it",
+  "ends": [
+    [
+      "client",
+      "eth1",
+      "core",
+      "eth1"
+    ],
+    [
+      "core",
+      "eth2",
+      "jobs-a",
+      "eth1"
+    ],
+    [
+      "core",
+      "eth3",
+      "jobs-b",
+      "eth1"
+    ],
+    [
+      "jobs-a",
+      "eth2",
+      "db",
+      "eth1"
+    ],
+    [
+      "jobs-b",
+      "eth2",
+      "db",
+      "eth2"
+    ]
+  ],
+  "checks": [
+    {
+      "node": "client",
+      "cmd": "send-jobs jobs-a 20",
+      "expect": "20 started within 5 s"
+    }
+  ],
+  "pings": [
+    "client:10.0.22.10"
+  ]
+}
