@@ -9,7 +9,7 @@ why=""
 HINTS=(
   'On r1, vtysh -c '"'"'show ip ospf neighbor'"'"': does r1 see r2? What state is the neighbor in, and is it Full?'
   'vtysh -c '"'"'show ip route ospf'"'"' on r1: has it learned any routes from r2?'
-  'Neighbors that stop partway through the database exchange disagree about something on their link. Compare vtysh -c '"'"'show interface eth1'"'"' on r1 and on r2: look at the mtu.'
+  'Neighbors that stop partway through the database exchange disagree about something on their link. Capture the r1-r2 link and compare the Interface MTU in each router'"'"'s Database Description packets, or compare vtysh -c '"'"'show interface eth1'"'"' on r1 and on r2.'
 )
 
 match() {
