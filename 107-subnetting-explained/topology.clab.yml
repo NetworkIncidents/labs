@@ -1,0 +1,37 @@
+# Subnetting, explained: a Network Incidents lab. Start it with ./lab.sh up (see README.md).
+name: subnetting
+topology:
+  nodes:
+    pc:
+      kind: linux
+      image: nicolaka/netshoot:v0.16
+      exec:
+        - ip addr add 10.0.10.20/24 dev eth1
+        - ip link set eth0 down
+    sw:
+      kind: linux
+      image: nicolaka/netshoot:v0.16
+      exec:
+        - ip link add br0 type bridge
+        - sh -c 'for p in eth1 eth2 eth3; do ip link set $p master br0; done'
+        - ip link set br0 up
+        - ip link set eth0 down
+    nas:
+      kind: linux
+      image: nicolaka/netshoot:v0.16
+      exec:
+        - ip addr add 10.0.10.50/24 dev eth1
+        - ip link set eth0 down
+    printer:
+      kind: linux
+      image: nicolaka/netshoot:v0.16
+      exec:
+        - ip addr add 10.0.10.130/24 dev eth1
+        - ip link set eth0 down
+  links:
+    - endpoints: ["pc:eth1", "sw:eth1"]
+      mtu: 1500
+    - endpoints: ["sw:eth2", "nas:eth1"]
+      mtu: 1500
+    - endpoints: ["sw:eth3", "printer:eth1"]
+      mtu: 1500

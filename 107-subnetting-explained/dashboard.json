@@ -1,0 +1,41 @@
+{
+  "lab": "subnetting",
+  "title": "Subnetting, explained",
+  "ends": [
+    [
+      "pc",
+      "eth1",
+      "sw",
+      "eth1"
+    ],
+    [
+      "sw",
+      "eth2",
+      "nas",
+      "eth1"
+    ],
+    [
+      "sw",
+      "eth3",
+      "printer",
+      "eth1"
+    ]
+  ],
+  "checks": [
+    {
+      "node": "pc",
+      "cmd": "ping -c1 -W1 10.0.10.130",
+      "expect": "1 received",
+      "timeout": 60
+    },
+    {
+      "node": "pc",
+      "cmd": "ping -c1 -W1 10.0.10.50",
+      "expect": "1 received",
+      "timeout": 60
+    }
+  ],
+  "pings": [
+    "nas:10.0.10.130"
+  ]
+}
