@@ -6,7 +6,7 @@ One switch: a PC (10.0.10.20), a NAS (10.0.10.50) and a printer (10.0.10.130), a
 
 ## Run it
 
-You need Docker and containerlab on Linux (or WSL2, or a Linux VM): see https://networkincidents.ca/run-the-labs/ for the install
+You need Docker, containerlab and Python 3 on Linux (or WSL2, or a Linux VM): see https://networkincidents.ca/run-the-labs/ for the install
 steps. Then, from this folder:
 
 ```bash

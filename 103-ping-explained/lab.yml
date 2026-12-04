@@ -1,0 +1,27 @@
+# packetlab reads this file and incidents/; ./lab.sh uses the same checks.
+title: ping, explained
+description: 'Two small home networks joined by a router, to try ping on: a PC and a NAS on one side, a web server
+  and a printer on the other. The printer serves a web page but ignores pings, as many devices do. Open a shell
+  on the PC and ping things that are there, things that aren''t, and the printer.'
+note: 'From Network Incidents episode 103. Video: https://youtu.be/-HAAZJld9kg. Your changes last until the lab
+  is redeployed.'
+objectives:
+- On pc, `ping -c 4 10.0.10.30`
+- On pc, `ping -c 3 10.0.20.80`
+- On pc, `ping -c 3 web.homelab.test`
+- On pc, `ping -c 5 10.0.10.99`
+- On pc, `ping -c 5 10.0.20.99`
+- On pc, `ping -c 4 -W 1 10.0.20.40`
+network_plus:
+- '1.4 Traffic types: ICMP'
+- '1.2 Functions: time to live (TTL)'
+- '5.5 Command-line tools: ping'
+ready:
+- name: 'pc: ping -c 1 -W 1 10.0.20.80'
+  node: pc
+  cmd: ping -c 1 -W 1 10.0.20.80
+  expect: ' 0% packet loss'
+- name: 'pc: curl -s -m 3 http://10.0.20.40'
+  node: pc
+  cmd: curl -s -m 3 http://10.0.20.40
+  expect: 'Printer: ready'

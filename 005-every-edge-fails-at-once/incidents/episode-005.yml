@@ -1,0 +1,60 @@
+# The fault from episode 005, as a packetlab incident (./lab.sh break runs the same inject steps).
+title: Every edge answers 500
+difficulty: 4
+summary: Three edges, one origin, and they all fail together.
+ticket: TICKET · the site is down everywhere. All three edges (10.0.20.11-13) answer 500. Before that they failed
+  and recovered in turn, about every 20 seconds. Nobody changed the origin or the edges. Get the edges serving again,
+  and make sure one bad file can't take them all down again.
+inject:
+- node: gen
+  cmd: pkill -f 'featuregen [r]un'; rm -rf /var/lib/featuregen /var/log/featuregen.log
+- node: edge1
+  cmd: ': > /var/log/proxy.log'
+- node: edge2
+  cmd: ': > /var/log/proxy.log'
+- node: edge3
+  cmd: ': > /var/log/proxy.log'
+- node: gen
+  cmd: featuregen start </dev/null >/dev/null 2>&1
+- node: gen
+  timeout: 80
+  cmd: until grep -q ' v2 ' /var/log/featuregen.log 2>/dev/null; do sleep 0.2; done; python3 -c 'import sqlite3;
+    d = sqlite3.connect("/data/replica-b.db"); d.execute("INSERT INTO grants VALUES (?, ?)", ("featuregen", "r0"));
+    d.commit()'
+- node: gen
+  timeout: 120
+  cmd: until grep -q ' v6 ' /var/log/featuregen.log; do sleep 0.2; done; python3 -c 'import sqlite3; d = sqlite3.connect("/data/replica-a.db");
+    d.execute("INSERT INTO grants VALUES (?, ?)", ("featuregen", "r0")); d.commit()'
+- node: gen
+  timeout: 100
+  cmd: until grep -q ' v9 ' /var/log/featuregen.log; do sleep 0.2; done
+check:
+- name: edge1 serves the page
+  node: client
+  cmd: curl -s -m 3 http://10.0.20.11
+  expect: It works
+- name: edge2 serves the page
+  node: client
+  cmd: curl -s -m 3 http://10.0.20.12
+  expect: It works
+- name: edge3 serves the page
+  node: client
+  cmd: curl -s -m 3 http://10.0.20.13
+  expect: It works
+- name: the generator can't push an oversized file to every edge again
+  node: gen
+  cmd: '! (ps -o args | grep ''[f]eaturegen run'' | grep -qv -- --max-features)'
+hints:
+- 'Is the origin itself fine? Ask it from an edge: curl http://10.0.20.80'
+- 'Each edge keeps a log of the feature files it loads: /var/log/proxy.log. Look at the rhythm.'
+- How many features are in the file the edges have now (/etc/proxy/features.txt), and how many are different?
+- 'The generator (node gen) logs which replica each file came from: /var/log/featuregen.log'
+- 'Read the generator''s query (/opt/featuregen/query.sql), then compare it with what the replica shows: dbq replica-a
+  "SELECT database, count(*) FROM system_columns GROUP BY database"'
+explain: 'The generator''s query (/opt/featuregen/query.sql) doesn''t say which database to read. Once the generator
+  was granted access to a second database (r0) on a replica, that replica returned every column twice: 240 features,
+  over the edges'' limit of 200. Files from the two replicas alternated, so the edges failed and recovered in turn,
+  then failed for good once both replicas had the grant. Fix: on gen, stop the generator (`pkill -f ''featuregen
+  run''`), push a file that loaded (`featuregen push /var/lib/featuregen/v5.txt`), add `database = ''default'' AND`
+  to the query''s WHERE, and restart it with `featuregen start --max-features 200 --canary edge1`. Lesson: check
+  a generated file before it ships, and send a change to one machine before all of them.'

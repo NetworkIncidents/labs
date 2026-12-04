@@ -29,16 +29,22 @@
   ],
   "checks": [
     {
+      "name": "the nas reaches the web server",
       "node": "nas",
       "cmd": "ping -c 1 -W 1 10.0.20.80",
-      "expect": " 0% packet loss",
-      "timeout": 60
+      "expect": " 0% packet loss"
     },
     {
+      "name": "the web page loads on the nas",
       "node": "nas",
       "cmd": "curl -s -m 5 http://10.0.20.80",
-      "expect": "It works",
-      "timeout": 60
+      "expect": "It works"
+    },
+    {
+      "name": "the nas's default route goes via the router (10.0.10.1)",
+      "node": "nas",
+      "cmd": "ip route show default",
+      "expect": "via 10\\.0\\.10\\.1 "
     }
   ],
   "pings": [

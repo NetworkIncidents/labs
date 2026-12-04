@@ -29,19 +29,28 @@
   ],
   "checks": [
     {
+      "name": "the pc reaches the NAS",
       "node": "pc",
       "cmd": "ping -c1 -W1 10.0.10.60",
       "expect": "1 received"
     },
     {
+      "name": "the printer reaches the NAS",
       "node": "printer",
       "cmd": "ping -c1 -W1 10.0.10.60",
       "expect": "1 received"
     },
     {
+      "name": "the TV reaches the NAS",
       "node": "tv",
       "cmd": "ping -c1 -W1 10.0.10.60",
       "expect": "1 received"
+    },
+    {
+      "name": "the NAS uses the same /24 mask as everyone else",
+      "node": "nas",
+      "cmd": "ip -br addr show eth1",
+      "expect": "10\\.0\\.10\\.60/24"
     }
   ],
   "pings": [

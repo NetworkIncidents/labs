@@ -1,0 +1,20 @@
+# packetlab reads this file and incidents/; ./lab.sh uses the same checks.
+title: curl, explained
+description: 'A small home network to try curl on: a PC, a switch, the homelab''s DNS server and a web server with
+  a home page, a page that moved (/old to /new) and nothing else (404). Open a shell on the PC and make requests.'
+note: 'From Network Incidents episode 102. Video: https://youtu.be/XxfnwzI9b-8. Your changes last until the lab
+  is redeployed.'
+objectives:
+- On pc, `curl http://web.homelab.test`
+- On pc, `curl -I http://web.homelab.test`
+- On pc, `curl -v http://web.homelab.test`
+- On pc, `curl -I http://web.homelab.test/missing`
+- On pc, `curl -I http://web.homelab.test/old`
+- On pc, `curl -L http://web.homelab.test/old`
+network_plus:
+- '1.4 Protocols and ports: HTTP (80)'
+ready:
+- name: 'pc: curl -s -m 3 http://web.homelab.test'
+  node: pc
+  cmd: curl -s -m 3 http://web.homelab.test
+  expect: It works

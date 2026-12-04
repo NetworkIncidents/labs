@@ -4,66 +4,86 @@ topology:
   nodes:
     pc:
       kind: linux
+      labels: {opt.x: 120, opt.y: 280, opt.role: host, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: nicolaka/netshoot:v0.16
       exec:
         - ip addr add 10.0.10.20/24 dev eth1
         - ip route replace default via 10.0.10.1 dev eth1
-        - ip link set eth0 down
         - sh -c 'echo "10.0.20.80 web.homelab.test" >> /etc/hosts'
         # containerlab adds a random altname to each link; it would show in ip addr as an unexplained line
         - sh -c 'for i in eth1 eth2; do for a in $(ip -j link show $i 2>/dev/null | jq -r ".[0].altnames[]?"); do ip link property del dev $i altname $a; done; done'
     sw:
       kind: linux
+      labels: {opt.x: 285, opt.y: 280, opt.role: switch, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: nicolaka/netshoot:v0.16
       exec:
         - ip link add br0 type bridge
         - sh -c 'for p in eth1 eth2 eth3; do ip link set $p master br0; done'
         - ip link set br0 up
-        - ip link set eth0 down
     nas:
       kind: linux
+      labels: {opt.x: 450, opt.y: 240, opt.role: host, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: nicolaka/netshoot:v0.16
       exec:
         - ip addr add 10.0.10.30/24 dev eth1
         - ip route replace default via 10.0.10.1 dev eth1
-        - ip link set eth0 down
     # the router between the two networks
     router:
       kind: linux
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
+      sysctls: {net.ipv4.ip_forward: 1}
       image: nicolaka/netshoot:v0.16
-      labels: {role: router}
+      labels: {role: router, opt.x: 450, opt.y: 320, opt.role: router, opt.console: bash}
       exec:
         - ip addr add 10.0.10.1/24 dev eth1
         - ip addr add 10.0.20.1/24 dev eth2
-        - sysctl -w net.ipv4.ip_forward=1
-        - ip link set eth0 down
         # containerlab adds a random altname to each link; it would show in ip addr as an unexplained line
         - sh -c 'for i in eth1 eth2; do for a in $(ip -j link show $i 2>/dev/null | jq -r ".[0].altnames[]?"); do ip link property del dev $i altname $a; done; done'
     sw2:
       kind: linux
+      labels: {opt.x: 615, opt.y: 280, opt.role: switch, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: nicolaka/netshoot:v0.16
       exec:
         - ip link add br0 type bridge
         - sh -c 'for p in eth1 eth2 eth3; do ip link set $p master br0; done'
         - ip link set br0 up
-        - ip link set eth0 down
     web:
       kind: linux
+      labels: {opt.x: 780, opt.y: 240, opt.role: host, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: nicolaka/netshoot:v0.16
       exec:
         - ip addr add 10.0.20.80/24 dev eth1
         - ip route replace default via 10.0.20.1 dev eth1
-        - ip link set eth0 down
     # serves its status page, but a firewall rule drops every ping
     printer:
       kind: linux
+      labels: {opt.x: 780, opt.y: 320, opt.role: host, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: nicolaka/netshoot:v0.16
       binds:
         - configs/printer/index.html:/srv/index.html
       exec:
         - ip addr add 10.0.20.40/24 dev eth1
         - ip route replace default via 10.0.20.1 dev eth1
-        - ip link set eth0 down
         - iptables -A INPUT -p icmp --icmp-type echo-request -j DROP
         - sh -c 'cd /srv && nohup python3 -m http.server 80 >/dev/null 2>&1 &'
   # listed from the pc outward; containerlab defaults veths to 9500

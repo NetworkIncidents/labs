@@ -47,19 +47,27 @@
   ],
   "checks": [
     {
+      "name": "edge1 serves the page",
       "node": "client",
       "cmd": "curl -s -m 3 http://10.0.20.11",
       "expect": "It works"
     },
     {
+      "name": "edge2 serves the page",
       "node": "client",
       "cmd": "curl -s -m 3 http://10.0.20.12",
       "expect": "It works"
     },
     {
+      "name": "edge3 serves the page",
       "node": "client",
       "cmd": "curl -s -m 3 http://10.0.20.13",
       "expect": "It works"
+    },
+    {
+      "name": "the generator can't push an oversized file to every edge again",
+      "node": "gen",
+      "cmd": "! (ps -o args | grep '[f]eaturegen run' | grep -qv -- --max-features)"
     }
   ],
   "pings": [

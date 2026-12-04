@@ -1,0 +1,46 @@
+# The fault from episode 007, as a packetlab incident (./lab.sh break runs the same inject steps).
+title: The printer and TV can't reach the NAS
+difficulty: 2
+summary: The PC can. Same switch, same cables.
+ticket: TICKET · printer and TV can't reach the NAS. Since the NAS's address was typed in by hand, the printer (10.0.10.140)
+  and the TV (10.0.10.200) get no reply from it (10.0.10.60). The PC (10.0.10.20) still can. Get every device reaching
+  the NAS.
+inject:
+- node: nas
+  cmd: ip addr del 10.0.10.60/24 dev eth1 2>/dev/null; ip addr replace 10.0.10.60/25 dev eth1
+- node: pc
+  cmd: ip neigh flush dev eth1
+- node: nas
+  cmd: ip neigh flush dev eth1
+- node: printer
+  cmd: ip neigh flush dev eth1
+- node: tv
+  cmd: ip neigh flush dev eth1
+check:
+- name: the pc reaches the NAS
+  node: pc
+  cmd: ping -c1 -W1 10.0.10.60
+  expect: 1 received
+- name: the printer reaches the NAS
+  node: printer
+  cmd: ping -c1 -W1 10.0.10.60
+  expect: 1 received
+- name: the TV reaches the NAS
+  node: tv
+  cmd: ping -c1 -W1 10.0.10.60
+  expect: 1 received
+- name: the NAS uses the same /24 mask as everyone else
+  node: nas
+  cmd: ip -br addr show eth1
+  expect: 10\.0\.10\.60/24
+hints:
+- Which devices fail, and what do their addresses have in common?
+- From the printer, ping the NAS, then read the printer's neighbour table (ip neigh). Did it learn the NAS's MAC
+  address? Then the switch and the cables are fine.
+- 'Now look from the NAS''s side: ip -br addr, then ip route get 10.0.10.140. Where would its reply go?'
+- 'Compare the NAS''s mask with everyone else''s. Write both as bits: which bit decides whether .140 is on its network?'
+explain: 'The NAS was given a /25 mask instead of /24, so it treats only 10.0.10.0 to 10.0.10.127 as its own network.
+  The PC (.20) is inside that half, so the NAS replies to it directly. The printer (.140) and the TV (.200) are
+  outside it, so the NAS doesn''t treat them as neighbours and its replies never reach them. Fix: on the NAS, `ip
+  addr del 10.0.10.60/25 dev eth1` and `ip addr add 10.0.10.60/24 dev eth1`. Lesson: a wrong mask fails one way,
+  so some devices work and some don''t.'

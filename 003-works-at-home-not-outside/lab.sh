@@ -10,11 +10,47 @@ HINTS=(
   'The phone can ping the router'"'"'s public address 203.0.113.10. So the house is reachable: what does the router do with a connection to port 8096?'
   'ip -br addr on the server shows the address it has now. Is that where the router sends port 8096?'
   'iptables -t nat -L PREROUTING -n -v --line-numbers on the router shows the port forward and how many packets it has matched.'
-  'Point the forward at the server'"'"'s new address: iptables -t nat -R PREROUTING 1 ... --to-destination 10.0.10.51:8096'
 )
 
+match() {
+  python3 -c 'import re,sys; sys.exit(0 if re.search(sys.argv[2], sys.argv[1], re.M | re.S) else 1)' "$1" "$2"
+}
+
+# step NODE TIMEOUT CMD: one inject step, as packetlab runs it (retried up to 10 times, 2 s apart)
+step() {
+  local i
+  for i in 1 2 3 4 5 6 7 8 9 10; do
+    timeout "$2" docker exec "clab-$LAB-$1" sh -c "$3" >/dev/null 2>&1 && return 0
+    sleep 2
+  done
+  echo "break step failed on $1: $3" >&2; return 1
+}
+
+# power NODE stop|start: turn a device off or on (only devices without cables of their own, like packetlab)
+power() {
+  if [[ $2 == stop ]]; then docker stop -t 3 "clab-$LAB-$1" >/dev/null; else docker start "clab-$LAB-$1" >/dev/null; fi
+}
+
+# ready: the lab has come up (packetlab's lab.yml ready). healthy: the fault is fixed (packetlab's incident check)
+ready() {
+  out=$(timeout 20 docker exec clab-port-forward-phone sh -c 'curl -s -m 3 http://203.0.113.10:8096' 2>&1) || { why='phone: curl -s -m 3 http://203.0.113.10:8096'; return 1; }
+  match "$out" 'It works' || { why='phone: curl -s -m 3 http://203.0.113.10:8096'; return 1; }
+}
+
 healthy() {
-  docker exec clab-port-forward-phone curl -s -m 3 http://203.0.113.10:8096 2>&1 | grep -qP 'It works' || { why='phone: curl -s -m 3 http://203.0.113.10:8096'; return 1; }
+  out=$(timeout 20 docker exec clab-port-forward-phone sh -c 'curl -s -m 3 http://203.0.113.10:8096' 2>&1) || { why='phone: curl -s -m 3 http://203.0.113.10:8096'; return 1; }
+  match "$out" 'It works' || { why='phone: curl -s -m 3 http://203.0.113.10:8096'; return 1; }
+}
+
+# the fault: packetlab's inject steps for this incident (incidents/), or scripts/break.sh
+do_break() {
+  step server 20 'ip addr del 10.0.10.50/24 dev eth1 2>/dev/null; ip addr replace 10.0.10.51/24 dev eth1 && ip route replace default via 10.0.10.1 dev eth1'
+  step router 20 'ip neigh flush dev eth2'
+}
+
+wait_ready() {
+  local deadline=$((SECONDS + $1))
+  until ready; do (( SECONDS < deadline )) || return 1; sleep 2; done
 }
 
 # wait_for healthy|broken SECONDS: poll until the lab is in that state, or give up
@@ -31,12 +67,13 @@ case "${1:-}" in
   up)
     containerlab deploy -t topology.clab.yml --reconfigure
     echo "Waiting for the lab to come up..."
-    wait_for healthy 120 && echo "Lab is up and healthy. Next: ./lab.sh break" \
-      || { echo "Lab came up but isn't healthy yet ($why). Try ./lab.sh check in a minute." >&2; exit 1; }
+    wait_ready 180 && echo "Lab is up. Next: ./lab.sh break" \
+      || { echo "Lab came up but isn't ready yet ($why). Try ./lab.sh up again in a minute." >&2; exit 1; }
     rm -f .hint ;;
   break)
     echo "Breaking the lab (this can take up to 60 seconds)..."
-    ./scripts/break.sh
+    do_break
+    wait_for broken 60 || { echo "The fault didn't show within 60 s: $why" >&2; exit 1; }
     rm -f .hint
     echo "Broken. From the phone, curl -m 5 http://203.0.113.10:8096 fails, but from the laptop at home the server loads."
     echo "Find out why. ./lab.sh hint gives one hint at a time; ./lab.sh check tells you when it's fixed." ;;

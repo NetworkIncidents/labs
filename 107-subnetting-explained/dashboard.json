@@ -23,16 +23,16 @@
   ],
   "checks": [
     {
+      "name": "pc: ping -c1 -W1 10.0.10.130",
       "node": "pc",
       "cmd": "ping -c1 -W1 10.0.10.130",
-      "expect": "1 received",
-      "timeout": 60
+      "expect": "1 received"
     },
     {
+      "name": "pc: ping -c1 -W1 10.0.10.50",
       "node": "pc",
       "cmd": "ping -c1 -W1 10.0.10.50",
-      "expect": "1 received",
-      "timeout": 60
+      "expect": "1 received"
     }
   ],
   "pings": [

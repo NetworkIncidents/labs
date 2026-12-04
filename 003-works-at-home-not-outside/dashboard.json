@@ -35,10 +35,10 @@
   ],
   "checks": [
     {
+      "name": "phone: curl -s -m 3 http://203.0.113.10:8096",
       "node": "phone",
       "cmd": "curl -s -m 3 http://203.0.113.10:8096",
-      "expect": "It works",
-      "timeout": 60
+      "expect": "It works"
     }
   ],
   "pings": [

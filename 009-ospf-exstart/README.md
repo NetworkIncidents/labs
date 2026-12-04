@@ -6,7 +6,7 @@ Two routers, r1 and r2, share one link and run OSPF (FRR) across it. Host h1 sit
 
 ## Run it
 
-You need Docker and containerlab on Linux (or WSL2, or a Linux VM): see https://networkincidents.ca/run-the-labs/ for the install
+You need Docker, containerlab and Python 3 on Linux (or WSL2, or a Linux VM): see https://networkincidents.ca/run-the-labs/ for the install
 steps. Then, from this folder:
 
 ```bash

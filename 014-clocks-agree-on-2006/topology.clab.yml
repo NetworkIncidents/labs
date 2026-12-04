@@ -4,6 +4,10 @@ topology:
   nodes:
     mme:
       kind: linux
+      labels: {opt.x: 120, opt.y: 280, opt.role: host}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: dockurr/chrony:4.9
       entrypoint: /bin/sh
       cmd: /start.sh
@@ -13,9 +17,12 @@ topology:
         - configs/mme/lab.conf:/etc/chrony/lab.conf
       exec:
         - ip addr add 10.0.40.50/24 dev eth1
-        - ip link set eth0 down
     syd3:
       kind: linux
+      labels: {opt.x: 780, opt.y: 140, opt.role: host}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: dockurr/chrony:4.9
       entrypoint: /bin/sh
       cmd: /start.sh
@@ -25,9 +32,12 @@ topology:
         - configs/syd3/lab.conf:/etc/chrony/lab.conf
       exec:
         - ip addr add 10.0.40.31/24 dev eth1
-        - ip link set eth0 down
     mel3:
       kind: linux
+      labels: {opt.x: 780, opt.y: 196, opt.role: host}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: dockurr/chrony:4.9
       entrypoint: /bin/sh
       cmd: /start.sh
@@ -37,9 +47,12 @@ topology:
         - configs/mel3/lab.conf:/etc/chrony/lab.conf
       exec:
         - ip addr add 10.0.40.32/24 dev eth1
-        - ip link set eth0 down
     perth3:
       kind: linux
+      labels: {opt.x: 780, opt.y: 252, opt.role: host}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: dockurr/chrony:4.9
       entrypoint: /bin/sh
       cmd: /start.sh
@@ -49,9 +62,12 @@ topology:
         - configs/perth3/lab.conf:/etc/chrony/lab.conf
       exec:
         - ip addr add 10.0.40.33/24 dev eth1
-        - ip link set eth0 down
     syd2:
       kind: linux
+      labels: {opt.x: 780, opt.y: 308, opt.role: host}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: dockurr/chrony:4.9
       entrypoint: /bin/sh
       cmd: /start.sh
@@ -61,9 +77,12 @@ topology:
         - configs/syd2/lab.conf:/etc/chrony/lab.conf
       exec:
         - ip addr add 10.0.40.21/24 dev eth1
-        - ip link set eth0 down
     mel2:
       kind: linux
+      labels: {opt.x: 780, opt.y: 364, opt.role: host}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: dockurr/chrony:4.9
       entrypoint: /bin/sh
       cmd: /start.sh
@@ -73,9 +92,12 @@ topology:
         - configs/mel2/lab.conf:/etc/chrony/lab.conf
       exec:
         - ip addr add 10.0.40.22/24 dev eth1
-        - ip link set eth0 down
     nmi:
       kind: linux
+      labels: {opt.x: 780, opt.y: 420, opt.role: host}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: dockurr/chrony:4.9
       entrypoint: /bin/sh
       cmd: /start.sh
@@ -85,9 +107,12 @@ topology:
         - configs/nmi/lab.conf:/etc/chrony/lab.conf
       exec:
         - ip addr add 10.0.40.10/24 dev eth1
-        - ip link set eth0 down
     sw:
       kind: linux
+      labels: {opt.x: 450, opt.y: 280, opt.role: switch, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: nicolaka/netshoot:v0.16
       exec:
         - ip link add br0 type bridge
@@ -99,7 +124,6 @@ topology:
         - ip link set eth6 master br0
         - ip link set eth7 master br0
         - ip link set br0 up
-        - ip link set eth0 down
   # containerlab defaults veths to 9500; mme first so the map reads outward from the core node
   links:
     - endpoints: ["mme:eth1", "sw:eth1"]

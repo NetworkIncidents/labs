@@ -1,0 +1,28 @@
+# The fault from episode 001, as a packetlab incident (./lab.sh break runs the same inject steps).
+title: Ping works, websites don't
+difficulty: 1
+summary: Every address answers. Every name fails.
+ticket: TICKET · the homelab site won't load. From the client, curl http://web.homelab.test fails, but ping 10.0.20.80
+  (the web server) works. Nothing was changed on the client. Get the site loading by name again.
+inject:
+- node: coredns
+  action: stop
+check:
+- name: 'client: dig +short web.homelab.test'
+  node: client
+  cmd: dig +short web.homelab.test
+  expect: ^10\.0\.20\.80$
+- name: 'client: curl -sS -m 5 http://web.homelab.test'
+  node: client
+  cmd: curl -sS -m 5 http://web.homelab.test
+  expect: It works
+hints:
+- 'curl failed before it connected to anything. Read its error message: what couldn''t it do?'
+- Which server does the client ask for names? Look in /etc/resolv.conf on the client.
+- Ask that server directly with dig. Then check whether the box it runs on answers a ping.
+- The DNS box is up, but nothing answers DNS on it. Is every device in the lab actually running? (In packetlab,
+  a device that's off is greyed out; with lab.sh, docker ps -a lists them all.)
+explain: 'The DNS service, CoreDNS, isn''t running, though the box it runs on (dns, 10.0.20.53) is up and answers
+  pings. The client asks that box for every name, gets no answer, and curl fails before it connects to anything,
+  while anything by address still works. Fix: start the DNS service again (turn coredns on). Lesson: a box that
+  answers ping can still have its service down; dig asks the service itself.'

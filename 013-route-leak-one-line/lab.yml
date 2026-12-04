@@ -1,0 +1,29 @@
+# packetlab reads this file and incidents/; ./lab.sh uses the same checks.
+title: One line out, routes leak
+description: Our network (edge and core, AS64500) sends its provider, transit (AS64502), only what the export policy
+  TO-TRANSIT allows. peer (AS64501) is a network we exchange routes with; user is one of transit's customers. Every
+  router runs FRR.
+note: 'From Network Incidents episode 013. Video: https://youtu.be/31cBmA9SZQI. Your changes last until the lab
+  is redeployed.'
+objectives:
+- 'From user, `traceroute -n 198.51.100.10`: the path to peer''s network.'
+- 'On transit, `show ip bgp 198.51.100.0/24`: the paths transit knows for peer''s network.'
+- 'On edge, `show running-config`, route-map TO-TRANSIT: what our policy lets transit see.'
+network_plus:
+- '2.1 Dynamic routing: BGP'
+- 2.1 Route selection
+- 3.1 Change management and configuration management
+- '5.5 Command-line tools: ping, traceroute'
+ready:
+- name: 'transit: vtysh -c "show ip bgp 198.51.100.0/24"'
+  node: transit
+  cmd: vtysh -c "show ip bgp 198.51.100.0/24"
+  expect: 'Paths: \(1 available'
+- name: 'transit: vtysh -c "show ip bgp 192.0.2.128/25"'
+  node: transit
+  cmd: vtysh -c "show ip bgp 192.0.2.128/25"
+  expect: '64500'
+- name: 'user: ping -c 1 -W 1 198.51.100.10'
+  node: user
+  cmd: ping -c 1 -W 1 198.51.100.10
+  expect: ' 0% packet loss'

@@ -5,36 +5,47 @@ topology:
     # a phone on mobile data: the outside world
     phone:
       kind: linux
+      labels: {opt.x: 120, opt.y: 280, opt.role: host, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: nicolaka/netshoot:v0.16
       exec:
         - ip addr add 198.51.100.20/24 dev eth1
         - ip route replace default via 198.51.100.1 dev eth1
-        - ip link set eth0 down
     # the internet in between: plain routing, no NAT
     isp:
       kind: linux
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
+      sysctls: {net.ipv4.ip_forward: 1}
       image: nicolaka/netshoot:v0.16
-      labels: {role: router}
+      labels: {role: router, opt.x: 285, opt.y: 280, opt.role: router, opt.console: bash}
       exec:
         - ip addr add 198.51.100.1/24 dev eth1
         - ip addr add 203.0.113.1/24 dev eth2
-        - sysctl -w net.ipv4.ip_forward=1
-        - ip link set eth0 down
     # the home router (a Linux/OpenWrt-style box): NAT out, one port forward in
     router:
       kind: linux
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
+      sysctls: {net.ipv4.ip_forward: 1}
       image: nicolaka/netshoot:v0.16
-      labels: {role: router}
+      labels: {role: router, opt.x: 450, opt.y: 280, opt.role: router, opt.console: bash}
       exec:
         - ip addr add 203.0.113.10/24 dev eth1
         - ip addr add 10.0.10.1/24 dev eth2
-        - ip link set eth0 down
         - ip route replace default via 203.0.113.1 dev eth1
-        - sysctl -w net.ipv4.ip_forward=1
         - iptables -t nat -A POSTROUTING -o eth1 -j MASQUERADE
         - iptables -t nat -A PREROUTING -i eth1 -p tcp --dport 8096 -j DNAT --to-destination 10.0.10.50:8096
     sw:
       kind: linux
+      labels: {opt.x: 615, opt.y: 280, opt.role: switch, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: nicolaka/netshoot:v0.16
       exec:
         - ip link add br0 type bridge
@@ -42,26 +53,31 @@ topology:
         - ip link set eth2 master br0
         - ip link set eth3 master br0
         - ip link set br0 up
-        - ip link set eth0 down
     # the media server (port 8096)
     server:
       kind: linux
+      labels: {opt.x: 780, opt.y: 240, opt.role: host, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: nicolaka/netshoot:v0.16
       binds:
         - configs/server/index.html:/srv/index.html
       exec:
         - ip addr add 10.0.10.50/24 dev eth1
         - ip route replace default via 10.0.10.1 dev eth1
-        - ip link set eth0 down
         - sh -c 'cd /srv && nohup python3 -m http.server 8096 >/dev/null 2>&1 &'
     # a laptop at home
     laptop:
       kind: linux
+      labels: {opt.x: 780, opt.y: 320, opt.role: host, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: nicolaka/netshoot:v0.16
       exec:
         - ip addr add 10.0.10.20/24 dev eth1
         - ip route replace default via 10.0.10.1 dev eth1
-        - ip link set eth0 down
   # containerlab defaults veths to 9500
   links:
     - endpoints: ["phone:eth1", "isp:eth1"]

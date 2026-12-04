@@ -6,7 +6,7 @@ A homelab on one switch: a PC, a NAS that serves the family photos, and a new pr
 
 ## Run it
 
-You need Docker and containerlab on Linux (or WSL2, or a Linux VM): see https://networkincidents.ca/run-the-labs/ for the install
+You need Docker, containerlab and Python 3 on Linux (or WSL2, or a Linux VM): see https://networkincidents.ca/run-the-labs/ for the install
 steps. Then, from this folder:
 
 ```bash

@@ -1,0 +1,33 @@
+# The fault from episode 015, as a packetlab incident (./lab.sh break runs the same inject steps).
+title: Region A's jobs don't start
+difficulty: 4
+summary: Some calls hang, and soon nothing runs.
+ticket: TICKET · jobs in region A don't start. On the client, send-jobs jobs-a 20 starts almost none of them within
+  5 seconds. The database answers when we test it. Get region A's jobs starting again.
+inject:
+- node: db
+  cmd: iptables -C INPUT -i eth1 -p tcp --dport 80 -m u32 --u32 '0>>22&0x3C@0>>17&0x3=0' -j DROP 2>/dev/null ||
+    iptables -A INPUT -i eth1 -p tcp --dport 80 -m u32 --u32 '0>>22&0x3C@0>>17&0x3=0' -j DROP
+check:
+- name: region A's queue is empty
+  node: client
+  cmd: curl -s jobs-a/status
+  expect: jobs queued 0
+- name: region A's jobs start within 5 s
+  node: client
+  cmd: send-jobs jobs-a 20
+  expect: 20 started within 5 s
+hints:
+- 'On the client, curl -s jobs-a/status: how many workers are busy, and what are they doing?'
+- 'From jobs-a, ask the database a few times: for i in $(seq 12); do curl -s -m 2 -o /dev/null -w ''%{http_code}
+  '' db/runner; done. Do all the calls fail, or only some?'
+- Moving region A's jobs to region B (echo jobs-b > /etc/jobs/jobs-a-target on the client) looks like a fix. Try
+  it, then curl -s jobs-b/status. Put them back with echo jobs-a.
+- 'A call that never answers holds a worker for the whole timeout. cat /etc/jobs/db-timeout on jobs-a: how long
+  is that?'
+explain: 'About a quarter of jobs-a''s connections to the database are silently dropped. Each job waits up to 30
+  seconds (/etc/jobs/db-timeout) for an answer that never comes, holding a worker the whole time, so all 8 workers
+  end up waiting and new jobs queue. Moving region A''s jobs to jobs-b only moves the pile-up: it has 2 workers,
+  sized for its own load. Fix: on jobs-a, `echo 1 > /etc/jobs/db-timeout`, then give the queue a minute to drain:
+  a hanging call now costs a second and is retried on a new connection, which most likely works. Lesson: a partly
+  broken link is worse than a dead one; short timeouts with retries stop it taking the whole service down.'

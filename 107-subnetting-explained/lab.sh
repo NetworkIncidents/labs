@@ -7,9 +7,15 @@ cd "$(dirname "$0")"
 LAB=subnetting
 why=""
 
+match() {
+  python3 -c 'import re,sys; sys.exit(0 if re.search(sys.argv[2], sys.argv[1], re.M | re.S) else 1)' "$1" "$2"
+}
+
 healthy() {
-  docker exec clab-subnetting-pc ping -c1 -W1 10.0.10.130 2>&1 | grep -qP '1 received' || { why='pc: ping -c1 -W1 10.0.10.130'; return 1; }
-  docker exec clab-subnetting-pc ping -c1 -W1 10.0.10.50 2>&1 | grep -qP '1 received' || { why='pc: ping -c1 -W1 10.0.10.50'; return 1; }
+  out=$(timeout 20 docker exec clab-subnetting-pc sh -c 'ping -c1 -W1 10.0.10.130' 2>&1) || { why='pc: ping -c1 -W1 10.0.10.130'; return 1; }
+  match "$out" '1 received' || { why='pc: ping -c1 -W1 10.0.10.130'; return 1; }
+  out=$(timeout 20 docker exec clab-subnetting-pc sh -c 'ping -c1 -W1 10.0.10.50' 2>&1) || { why='pc: ping -c1 -W1 10.0.10.50'; return 1; }
+  match "$out" '1 received' || { why='pc: ping -c1 -W1 10.0.10.50'; return 1; }
 }
 
 wait_healthy() {

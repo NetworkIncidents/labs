@@ -7,8 +7,13 @@ cd "$(dirname "$0")"
 LAB=neigh-basics
 why=""
 
+match() {
+  python3 -c 'import re,sys; sys.exit(0 if re.search(sys.argv[2], sys.argv[1], re.M | re.S) else 1)' "$1" "$2"
+}
+
 healthy() {
-  docker exec clab-neigh-basics-pc ping -c 1 -W 1 10.0.20.80 2>&1 | grep -qP ' 0% packet loss' || { why='pc: ping -c 1 -W 1 10.0.20.80'; return 1; }
+  out=$(timeout 20 docker exec clab-neigh-basics-pc sh -c 'ping -c 1 -W 1 10.0.20.80' 2>&1) || { why='pc: ping -c 1 -W 1 10.0.20.80'; return 1; }
+  match "$out" ' 0% packet loss' || { why='pc: ping -c 1 -W 1 10.0.20.80'; return 1; }
 }
 
 wait_healthy() {

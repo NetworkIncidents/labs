@@ -7,8 +7,13 @@ cd "$(dirname "$0")"
 LAB=dig-basics
 why=""
 
+match() {
+  python3 -c 'import re,sys; sys.exit(0 if re.search(sys.argv[2], sys.argv[1], re.M | re.S) else 1)' "$1" "$2"
+}
+
 healthy() {
-  docker exec clab-dig-basics-pc dig +short web.homelab.test 2>&1 | grep -qP '^10\.0\.10\.80$' || { why='pc: dig +short web.homelab.test'; return 1; }
+  out=$(timeout 20 docker exec clab-dig-basics-pc sh -c 'dig +short web.homelab.test' 2>&1) || { why='pc: dig +short web.homelab.test'; return 1; }
+  match "$out" '^10\.0\.10\.80$' || { why='pc: dig +short web.homelab.test'; return 1; }
 }
 
 wait_healthy() {

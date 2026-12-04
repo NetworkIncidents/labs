@@ -1,0 +1,28 @@
+# The fault from episode 003, as a packetlab incident (./lab.sh break runs the same inject steps).
+title: The media server doesn't load from outside
+difficulty: 2
+summary: It loads at home. From mobile data, nothing.
+ticket: TICKET · the media server doesn't load from outside. At home it loads fine, but from a phone on mobile data
+  http://203.0.113.10:8096 fails. Nobody touched the router. Get it working from outside again.
+inject:
+- node: server
+  cmd: ip addr del 10.0.10.50/24 dev eth1 2>/dev/null; ip addr replace 10.0.10.51/24 dev eth1 && ip route replace
+    default via 10.0.10.1 dev eth1
+- node: router
+  cmd: ip neigh flush dev eth2
+check:
+- name: 'phone: curl -s -m 3 http://203.0.113.10:8096'
+  node: phone
+  cmd: curl -s -m 3 http://203.0.113.10:8096
+  expect: It works
+hints:
+- 'The phone can ping the router''s public address 203.0.113.10. So the house is reachable: what does the router
+  do with a connection to port 8096?'
+- ip -br addr on the server shows the address it has now. Is that where the router sends port 8096?
+- iptables -t nat -L PREROUTING -n -v --line-numbers on the router shows the port forward and how many packets it
+  has matched.
+explain: 'The server came back with a new address, 10.0.10.51, but the router''s port forward still sends TCP 8096
+  to 10.0.10.50, where nothing answers. Inside the house you reach the server directly, so it looks fine. Fix: point
+  the forward at the new address (on the router, `iptables -t nat -R PREROUTING 1 -i eth1 -p tcp --dport 8096 -j
+  DNAT --to-destination 10.0.10.51:8096`). To stop it happening again, give the server an address that can''t move:
+  a DHCP reservation on the router, or a static address. Lesson: a port forward points at one exact address.'

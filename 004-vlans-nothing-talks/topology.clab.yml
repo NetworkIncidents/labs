@@ -5,15 +5,22 @@ topology:
     # a PC on the user VLAN (10)
     pc:
       kind: linux
+      labels: {opt.x: 120, opt.y: 280, opt.role: host, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: nicolaka/netshoot:v0.16
       exec:
         - ip addr add 10.0.10.20/24 dev eth1
         - ip route replace default via 10.0.10.1 dev eth1
-        - ip link set eth0 down
     # the managed switch: a VLAN-aware bridge. eth1 trunk to the router (10 and 20 tagged), eth2 access VLAN 10,
     # eth3 and eth4 access VLAN 20
     sw:
       kind: linux
+      labels: {opt.x: 450, opt.y: 280, opt.role: switch, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: nicolaka/netshoot:v0.16
       exec:
         - ip link add br0 type bridge vlan_filtering 1
@@ -24,23 +31,29 @@ topology:
         - bridge vlan add vid 20 dev eth3 pvid untagged
         - bridge vlan add vid 20 dev eth4 pvid untagged
         - ip link set br0 up
-        - ip link set eth0 down
     # the media server on the server VLAN (20)
     server:
       kind: linux
+      labels: {opt.x: 780, opt.y: 224, opt.role: host, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: nicolaka/netshoot:v0.16
       binds:
         - configs/server/index.html:/srv/index.html
       exec:
         - ip addr add 10.0.20.80/24 dev eth1
         - ip route replace default via 10.0.20.1 dev eth1
-        - ip link set eth0 down
         - sh -c 'cd /srv && nohup python3 -m http.server 80 >/dev/null 2>&1 &'
     # the router: router on a stick, one subinterface per VLAN on its single cable to the switch
     router:
       kind: linux
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
+      sysctls: {net.ipv4.ip_forward: 1}
       image: nicolaka/netshoot:v0.16
-      labels: {role: router}
+      labels: {role: router, opt.x: 780, opt.y: 280, opt.role: router, opt.console: bash}
       exec:
         - ip link add link eth1 name eth1.10 type vlan id 10
         - ip link add link eth1 name eth1.20 type vlan id 20
@@ -48,16 +61,17 @@ topology:
         - ip addr add 10.0.20.1/24 dev eth1.20
         - ip link set eth1.10 up
         - ip link set eth1.20 up
-        - sysctl -w net.ipv4.ip_forward=1
-        - ip link set eth0 down
     # a NAS, also on the server VLAN
     nas:
       kind: linux
+      labels: {opt.x: 780, opt.y: 336, opt.role: host, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: nicolaka/netshoot:v0.16
       exec:
         - ip addr add 10.0.20.30/24 dev eth1
         - ip route replace default via 10.0.20.1 dev eth1
-        - ip link set eth0 down
   # containerlab defaults veths to 9500. Listed from the pc (diagram layout: pc, switch, then the rest).
   links:
     - endpoints: ["pc:eth1", "sw:eth2"]

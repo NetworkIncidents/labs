@@ -5,79 +5,103 @@ topology:
     # an application server that uses the database service by name
     client:
       kind: linux
+      labels: {opt.x: 120, opt.y: 280, opt.role: host, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: nicolaka/netshoot:v0.16
       exec:
         - ip addr add 10.0.20.10/24 dev eth1
-        - ip link set eth0 down
         - sh -c 'printf "nameserver 10.0.20.53\nsearch homelab.test\n" > /etc/resolv.conf'
     sw:
       kind: linux
+      labels: {opt.x: 450, opt.y: 280, opt.role: switch, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: nicolaka/netshoot:v0.16
       exec:
         - ip link add br0 type bridge
         - sh -c 'for p in eth1 eth2 eth3 eth4 eth5 eth6 eth7; do ip link set $p master br0; done'
         - ip link set br0 up
-        - ip link set eth0 down
     # the DNS service for homelab.test, with the update API the enactors write to (r53.py, dnsctl)
     dns:
       kind: linux
+      labels: {opt.x: 780, opt.y: 140, opt.role: host, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: nicolaka/netshoot:v0.16
       binds:
         - configs/dns:/opt/lab:ro
       exec:
         - ip addr add 10.0.20.53/24 dev eth1
-        - ip link set eth0 down
         - cp /opt/lab/dnsctl /usr/local/bin/
         - sh -c 'nohup python3 /opt/lab/r53.py >/dev/null 2>&1 &'
     # the two load balancers db.homelab.test should point to
     lb1:
       kind: linux
+      labels: {opt.x: 780, opt.y: 196, opt.role: host, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: nicolaka/netshoot:v0.16
       binds:
         - configs/lb/lb1.html:/srv/index.html
       exec:
         - ip addr add 10.0.20.11/24 dev eth1
-        - ip link set eth0 down
         - sh -c 'cd /srv && nohup python3 -m http.server 80 >/dev/null 2>&1 &'
     lb2:
       kind: linux
+      labels: {opt.x: 780, opt.y: 252, opt.role: host, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: nicolaka/netshoot:v0.16
       binds:
         - configs/lb/lb2.html:/srv/index.html
       exec:
         - ip addr add 10.0.20.12/24 dev eth1
-        - ip link set eth0 down
         - sh -c 'cd /srv && nohup python3 -m http.server 80 >/dev/null 2>&1 &'
     # makes a new plan every second
     planner:
       kind: linux
+      labels: {opt.x: 780, opt.y: 308, opt.role: host, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: nicolaka/netshoot:v0.16
       binds:
         - configs/planner:/opt/lab:ro
       exec:
         - ip addr add 10.0.20.5/24 dev eth1
-        - ip link set eth0 down
         - sh -c 'nohup python3 /opt/lab/planner.py >/dev/null 2>&1 &'
     # apply plans to the DNS service, independently of each other
     enactor-a:
       kind: linux
+      labels: {opt.x: 780, opt.y: 364, opt.role: host, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: nicolaka/netshoot:v0.16
       binds:
         - configs/enactor:/opt/lab:ro
       exec:
         - ip addr add 10.0.20.6/24 dev eth1
-        - ip link set eth0 down
         - mkdir -p /etc/enactor
         - cp /opt/lab/enactorctl /usr/local/bin/
         - sh -c 'nohup python3 /opt/lab/enactor.py enactor-a >/dev/null 2>&1 &'
     enactor-b:
       kind: linux
+      labels: {opt.x: 780, opt.y: 420, opt.role: host, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: nicolaka/netshoot:v0.16
       binds:
         - configs/enactor:/opt/lab:ro
       exec:
         - ip addr add 10.0.20.7/24 dev eth1
-        - ip link set eth0 down
         - mkdir -p /etc/enactor
         - cp /opt/lab/enactorctl /usr/local/bin/
         - sh -c 'nohup python3 /opt/lab/enactor.py enactor-b >/dev/null 2>&1 &'

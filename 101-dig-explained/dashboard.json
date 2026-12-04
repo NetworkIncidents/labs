@@ -23,10 +23,10 @@
   ],
   "checks": [
     {
+      "name": "pc: dig +short web.homelab.test",
       "node": "pc",
       "cmd": "dig +short web.homelab.test",
-      "expect": "^10\\.0\\.10\\.80$",
-      "timeout": 60
+      "expect": "^10\\.0\\.10\\.80$"
     }
   ],
   "pings": [

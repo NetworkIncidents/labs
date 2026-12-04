@@ -35,6 +35,13 @@
   ],
   "checks": [
     {
+      "name": "region A's queue is empty",
+      "node": "client",
+      "cmd": "curl -s jobs-a/status",
+      "expect": "jobs queued 0"
+    },
+    {
+      "name": "region A's jobs start within 5 s",
       "node": "client",
       "cmd": "send-jobs jobs-a 20",
       "expect": "20 started within 5 s"

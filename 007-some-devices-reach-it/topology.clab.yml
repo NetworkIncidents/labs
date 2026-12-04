@@ -4,36 +4,51 @@ topology:
   nodes:
     pc:
       kind: linux
+      labels: {opt.x: 120, opt.y: 280, opt.role: host, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: nicolaka/netshoot:v0.16
       exec:
         - ip addr add 10.0.10.20/24 dev eth1
-        - ip link set eth0 down
     sw:
       kind: linux
+      labels: {opt.x: 450, opt.y: 280, opt.role: switch, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: nicolaka/netshoot:v0.16
       exec:
         - ip link add br0 type bridge
         - sh -c 'for p in eth1 eth2 eth3 eth4; do ip link set $p master br0; done'
         - ip link set br0 up
-        - ip link set eth0 down
     nas:
       kind: linux
+      labels: {opt.x: 780, opt.y: 224, opt.role: host, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: nicolaka/netshoot:v0.16
       exec:
         - ip addr add 10.0.10.60/24 dev eth1
-        - ip link set eth0 down
     printer:
       kind: linux
+      labels: {opt.x: 780, opt.y: 280, opt.role: host, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: nicolaka/netshoot:v0.16
       exec:
         - ip addr add 10.0.10.140/24 dev eth1
-        - ip link set eth0 down
     tv:
       kind: linux
+      labels: {opt.x: 780, opt.y: 336, opt.role: host, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: nicolaka/netshoot:v0.16
       exec:
         - ip addr add 10.0.10.200/24 dev eth1
-        - ip link set eth0 down
   links:
     - endpoints: ["pc:eth1", "sw:eth1"]
       mtu: 1500

@@ -1,0 +1,24 @@
+# packetlab reads this file and incidents/; ./lab.sh uses the same checks.
+title: Device can't leave its subnet
+description: A NAS on a home network can reach the PC next to it, but nothing on another subnet. The NAS, a PC,
+  a switch, a router and a web server on the other side, each in its own container.
+note: 'From Network Incidents episode 002. Video: https://youtu.be/4ae13T5MHI4. Your changes last until the lab
+  is redeployed.'
+objectives:
+- 'On the nas, `ip -br addr` and `ip route`: its address, and the gateway it uses to leave its network.'
+- From the nas, `ping -c 2 10.0.10.20` (the PC next to it), then `curl http://10.0.20.80` (the web server on the
+  other subnet).
+- 'On the router, `ip -br addr`: one address on each network. Which one is the nas''s way out?'
+network_plus:
+- 5.3 Incorrect default gateway
+- '5.3 Route selection: routing table, default routes'
+- '5.5 Command-line tools: ip, ping'
+ready:
+- name: 'nas: ping -c 1 -W 1 10.0.20.80'
+  node: nas
+  cmd: ping -c 1 -W 1 10.0.20.80
+  expect: ' 0% packet loss'
+- name: 'nas: curl -s -m 5 http://10.0.20.80'
+  node: nas
+  cmd: curl -s -m 5 http://10.0.20.80
+  expect: It works

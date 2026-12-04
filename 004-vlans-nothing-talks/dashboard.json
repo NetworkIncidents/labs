@@ -29,10 +29,10 @@
   ],
   "checks": [
     {
+      "name": "pc: curl -s -m 3 http://10.0.20.80",
       "node": "pc",
       "cmd": "curl -s -m 3 http://10.0.20.80",
-      "expect": "It works",
-      "timeout": 60
+      "expect": "It works"
     }
   ],
   "pings": [

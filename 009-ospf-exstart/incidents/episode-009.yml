@@ -1,0 +1,37 @@
+# The fault from episode 009, as a packetlab incident (./lab.sh break runs the same inject steps).
+title: h2 is unreachable
+difficulty: 2
+summary: The routers see each other. They just never finish talking.
+ticket: TICKET · h1 can't reach h2. Since this morning's maintenance on r2, h1 gets no replies from h2 (10.0.2.10).
+  Nobody admits to changing anything on r1. Get h1 talking to h2 again, for normal traffic and full-size packets
+  alike.
+inject:
+- node: r2
+  cmd: ip link set eth1 mtu 1400 && ip link set eth1 down && ip link set eth1 up
+check:
+- name: r1 and r2 are full OSPF neighbors
+  node: r1
+  cmd: vtysh -c "show ip ospf neighbor"
+  expect: Full
+- name: r1 learned h2's network
+  node: r1
+  cmd: vtysh -c "show ip route ospf"
+  expect: 10\.0\.2\.0/24
+- name: h1 reaches h2
+  node: h1
+  cmd: ping -c 2 -W 1 10.0.2.10
+  expect: ' 0% packet loss'
+- name: full-size packets (1500 bytes) get from h1 to h2
+  node: h1
+  cmd: ping -c 2 -W 1 -M probe -s 1472 10.0.2.10
+  expect: ' 0% packet loss'
+hints:
+- 'On r1, vtysh -c ''show ip ospf neighbor'': does r1 see r2? What state is the neighbor in, and is it Full?'
+- 'vtysh -c ''show ip route ospf'' on r1: has it learned any routes from r2?'
+- 'Neighbors that stop partway through the database exchange disagree about something on their link. Compare vtysh
+  -c ''show interface eth1'' on r1 and on r2: look at the mtu.'
+explain: 'r2''s eth1 was set to an MTU of 1400 while r1''s end stayed at 1500. OSPF puts the interface MTU in its
+  Database Description packets, and a router rejects a DBD whose MTU is bigger than its own. So hellos kept flowing
+  and the neighbors saw each other, but the database exchange never finished: stuck in ExStart/Exchange, no routes,
+  h1 can''t reach h2. Fix: on r2, `ip link set dev eth1 mtu 1500`. `ip ospf mtu-ignore` hides the symptom but not
+  the problem: full-size packets still get dropped at r2. Lesson: both ends of a link must agree on the MTU.'

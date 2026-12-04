@@ -1,0 +1,25 @@
+# packetlab reads this file and incidents/; ./lab.sh uses the same checks.
+title: Waiting calls sink it
+description: 'Two regions, each with a job service: jobs-a has 8 workers, jobs-b has 2, sized for its own load.
+  Every job asks the database (db) for a runner over its region''s own link, and waits up to /etc/jobs/db-timeout
+  seconds (30) for the answer. The client sends region A six jobs a second and region B three; send-jobs on the
+  client sends a burst and counts how many start within 5 seconds. A job''s region is set in /etc/jobs/jobs-a-target
+  on the client (empty: its own region).'
+note: 'From Network Incidents episode 015. Video: https://youtu.be/wutnbboI2sI. Your changes last until the lab
+  is redeployed.'
+objectives:
+- 'On the client, `send-jobs jobs-a 20`: how many of 20 jobs start within 5 seconds.'
+- 'On the client, `curl -s jobs-a/status`: region A''s workers and its queue.'
+- 'On jobs-a, `cat /etc/jobs/db-timeout`: how long a job waits for the database.'
+network_plus:
+- 5.1 Troubleshooting methodology
+- '1.4 Protocols and ports: HTTP (80)'
+ready:
+- name: 'client: curl -s jobs-a/status'
+  node: client
+  cmd: curl -s jobs-a/status
+  expect: jobs queued 0
+- name: 'client: send-jobs jobs-a 20'
+  node: client
+  cmd: send-jobs jobs-a 20
+  expect: 20 started within 5 s

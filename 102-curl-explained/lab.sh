@@ -7,8 +7,13 @@ cd "$(dirname "$0")"
 LAB=curl-basics
 why=""
 
+match() {
+  python3 -c 'import re,sys; sys.exit(0 if re.search(sys.argv[2], sys.argv[1], re.M | re.S) else 1)' "$1" "$2"
+}
+
 healthy() {
-  docker exec clab-curl-basics-pc curl -s -m 3 http://web.homelab.test 2>&1 | grep -qP 'It works' || { why='pc: curl -s -m 3 http://web.homelab.test'; return 1; }
+  out=$(timeout 20 docker exec clab-curl-basics-pc sh -c 'curl -s -m 3 http://web.homelab.test' 2>&1) || { why='pc: curl -s -m 3 http://web.homelab.test'; return 1; }
+  match "$out" 'It works' || { why='pc: curl -s -m 3 http://web.homelab.test'; return 1; }
 }
 
 wait_healthy() {

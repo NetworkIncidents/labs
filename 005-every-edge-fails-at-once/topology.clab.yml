@@ -5,84 +5,107 @@ topology:
     # a visitor on the internet side
     client:
       kind: linux
+      labels: {opt.x: 120, opt.y: 280, opt.role: host, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: nicolaka/netshoot:v0.16
       exec:
         - ip addr add 10.0.10.10/24 dev eth1
         - ip route replace default via 10.0.10.1 dev eth1
-        - ip link set eth0 down
     # the way in: routes the internet side to the edge network
     r1:
       kind: linux
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
+      sysctls: {net.ipv4.ip_forward: 1}
       image: nicolaka/netshoot:v0.16
-      labels: {role: router}
+      labels: {role: router, opt.x: 340, opt.y: 280, opt.role: router, opt.console: bash}
       exec:
         - ip addr add 10.0.10.1/24 dev eth1
         - ip addr add 10.0.20.1/24 dev eth2
-        - sysctl -w net.ipv4.ip_forward=1
-        - ip link set eth0 down
     sw:
       kind: linux
+      labels: {opt.x: 560, opt.y: 280, opt.role: switch, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: nicolaka/netshoot:v0.16
       exec:
         - ip link add br0 type bridge
         - sh -c 'for p in eth1 eth2 eth3 eth4 eth5 eth6; do ip link set $p master br0; done'
         - ip link set br0 up
-        - ip link set eth0 down
     # edge proxies: forward visitors to the origin, load the feature file the generator pushes (limit 200)
     edge1:
       kind: linux
+      labels: {opt.x: 780, opt.y: 168, opt.role: host, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: nicolaka/netshoot:v0.16
       binds:
         - configs/edge:/opt/lab:ro
       exec:
         - ip addr add 10.0.20.11/24 dev eth1
         - ip route replace default via 10.0.20.1 dev eth1
-        - ip link set eth0 down
         - mkdir -p /etc/proxy
         - sh -c 'nohup python3 /opt/lab/proxy.py >/dev/null 2>&1 &'
     edge2:
       kind: linux
+      labels: {opt.x: 780, opt.y: 224, opt.role: host, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: nicolaka/netshoot:v0.16
       binds:
         - configs/edge:/opt/lab:ro
       exec:
         - ip addr add 10.0.20.12/24 dev eth1
         - ip route replace default via 10.0.20.1 dev eth1
-        - ip link set eth0 down
         - mkdir -p /etc/proxy
         - sh -c 'nohup python3 /opt/lab/proxy.py >/dev/null 2>&1 &'
     edge3:
       kind: linux
+      labels: {opt.x: 780, opt.y: 280, opt.role: host, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: nicolaka/netshoot:v0.16
       binds:
         - configs/edge:/opt/lab:ro
       exec:
         - ip addr add 10.0.20.13/24 dev eth1
         - ip route replace default via 10.0.20.1 dev eth1
-        - ip link set eth0 down
         - mkdir -p /etc/proxy
         - sh -c 'nohup python3 /opt/lab/proxy.py >/dev/null 2>&1 &'
     # the origin web server behind the edges
     origin:
       kind: linux
+      labels: {opt.x: 780, opt.y: 336, opt.role: host, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: nicolaka/netshoot:v0.16
       binds:
         - configs/origin/index.html:/srv/index.html
       exec:
         - ip addr add 10.0.20.80/24 dev eth1
         - ip route replace default via 10.0.20.1 dev eth1
-        - ip link set eth0 down
         - sh -c 'cd /srv && nohup python3 -m http.server 80 >/dev/null 2>&1 &'
     # the feature-file generator, with the two database replicas it reads (sqlite files in /data)
     gen:
       kind: linux
+      labels: {opt.x: 780, opt.y: 392, opt.role: host, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: nicolaka/netshoot:v0.16
       binds:
         - configs/gen:/opt/lab:ro
       exec:
         - ip addr add 10.0.20.5/24 dev eth1
         - ip route replace default via 10.0.20.1 dev eth1
-        - ip link set eth0 down
         - mkdir -p /data /opt/featuregen
         - cp /opt/lab/featuregen /opt/lab/dbq /usr/local/bin/
         - cp /opt/lab/query.sql /opt/featuregen/query.sql

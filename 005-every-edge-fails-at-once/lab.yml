@@ -1,0 +1,22 @@
+# packetlab reads this file and incidents/; ./lab.sh uses the same checks.
+title: Every edge fails at once
+description: Three edge proxies sit in front of one origin web server. Every 20 seconds a generator builds a feature
+  file from one of two database replicas and pushes it to all three edges, which have room for 200 features.
+note: 'From Network Incidents episode 005. Video: https://youtu.be/CWrIl4Byc5k. Your changes last until the lab
+  is redeployed.'
+objectives:
+- 'From the client, `curl http://10.0.20.11` (and .12, .13): each edge serves the origin''s page.'
+- 'On an edge, `tail /var/log/proxy.log`: a new feature file arrives every 20 seconds.'
+- 'On gen, `tail /var/log/featuregen.log`: which replica each file came from, and how many features it had.'
+network_plus:
+- 5.1 Troubleshooting methodology
+- 3.1 Change management and configuration management
+ready:
+- name: 'client: curl -s -m 3 http://10.0.20.11'
+  node: client
+  cmd: curl -s -m 3 http://10.0.20.11
+  expect: It works
+- name: 'gen: cat /var/log/featuregen.log'
+  node: gen
+  cmd: cat /var/log/featuregen.log
+  expect: ' v1 replica-a: 120 features, pushed'

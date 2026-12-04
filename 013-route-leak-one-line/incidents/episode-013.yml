@@ -1,0 +1,39 @@
+# The fault from episode 013, as a packetlab incident (./lab.sh break runs the same inject steps).
+title: Users can't reach peer's network
+difficulty: 3
+summary: One automated policy change, and traffic takes a strange road.
+ticket: 'TICKET · user can''t reach 198.51.100.10. After an automated policy change on edge, user (a customer of
+  our provider, transit) can''t reach peer''s 198.51.100.10: ping says the packets were filtered. Find what changed
+  and put it right.'
+inject:
+- node: edge
+  cmd: 'printf ''%s\n'' ''change 4127: stop announcing site B (192.0.2.128/25) to transit'' ''generated diff for
+    edge:'' ''  route-map TO-TRANSIT permit 20'' ''-  match ip address prefix-list SITE-B'' ''pushed to edge: ok''
+    > /var/log/policy-push.log && vtysh -c ''conf t'' -c ''route-map TO-TRANSIT permit 20'' -c ''no match ip address
+    prefix-list SITE-B'' -c ''end'' >/dev/null'
+check:
+- name: 'transit: vtysh -c "show ip bgp 198.51.100.0/24"'
+  node: transit
+  cmd: vtysh -c "show ip bgp 198.51.100.0/24"
+  expect: 'Paths: \(1 available'
+- name: 'transit: vtysh -c "show ip bgp 192.0.2.128/25"'
+  node: transit
+  cmd: vtysh -c "show ip bgp 192.0.2.128/25"
+  expect: '64500'
+- name: 'user: ping -c 1 -W 1 198.51.100.10'
+  node: user
+  cmd: ping -c 1 -W 1 198.51.100.10
+  expect: ' 0% packet loss'
+hints:
+- 'traceroute -n 198.51.100.10 from user: which networks does the traffic go through now?'
+- 'On transit, vtysh -c ''show ip bgp 198.51.100.0/24'': which paths does it have for peer''s network, and which
+  AS path does it prefer?'
+- On edge, cat /var/log/policy-push.log shows the change that was pushed. What did it remove?
+- 'vtysh -c ''show running-config'' on edge, route-map TO-TRANSIT: what does term 20 match now?'
+explain: 'The change deleted one line, `match ip address prefix-list SITE-B`, from term 20 of the route-map TO-TRANSIT.
+  A term that ends in permit accepts everything its remaining conditions match, so term 20 now let through routes
+  edge had learned from peer, and we announced peer''s network to transit. Traffic from transit to peer then came
+  through us, and our edge filter only accepts traffic from transit for our own networks. Fix: on edge, `conf t`,
+  `route-map TO-TRANSIT permit 20`, `match ip address prefix-list SITE-B`, `end`. Lesson: removing a condition makes
+  a permit term wider, not smaller; a safeguard that rejects routes by where they came from holds whatever one term
+  matches.'

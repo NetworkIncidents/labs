@@ -246,14 +246,17 @@ class Health(threading.Thread):
         self.ok, self.prev = None, None
 
     def one(self, c):
+        # packetlab's rule, the same as ./lab.sh check: `sh -c cmd` exits 0, matches expect, not expect_not
         try:
-            r = subprocess.run(["docker", "exec", f"clab-{self.lab}-{c['node']}", *shlex.split(c["cmd"])],
-                               capture_output=True, text=True, timeout=10)
-            out = r.stdout + r.stderr
+            r = subprocess.run(["docker", "exec", f"clab-{self.lab}-{c['node']}", "sh", "-c", c["cmd"]],
+                               capture_output=True, text=True, timeout=c.get("timeout", 20))
+            out, ok = r.stdout + r.stderr, r.returncode == 0
         except (subprocess.TimeoutExpired, OSError):
-            out = ""
-        pats = c["expect"] if isinstance(c["expect"], list) else [c["expect"]]
-        return all(re.search(p, out, re.M) for p in pats)
+            return False
+        pats = c.get("expect") or []
+        pats = pats if isinstance(pats, list) else [pats]
+        return (ok and all(re.search(p, out, re.M | re.S) for p in pats)
+                and not (c.get("expect_not") and re.search(c["expect_not"], out, re.M | re.S)))
 
     def run(self):
         green, red, dim, amber, reset = "\x1b[38;5;114m", "\x1b[38;5;203m", "\x1b[38;5;244m", "\x1b[38;5;215m", "\x1b[0m"

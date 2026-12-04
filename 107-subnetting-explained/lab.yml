@@ -1,0 +1,27 @@
+# packetlab reads this file and incidents/; ./lab.sh uses the same checks.
+title: Subnetting, explained
+description: 'One switch: a PC (10.0.10.20), a NAS (10.0.10.50) and a printer (10.0.10.130), all on a /24. Open
+  a shell on the PC, read its address and routes, and let ipcalc show the network and broadcast addresses. Then
+  change the PC''s mask from /24 to /25 (ip addr del, then ip addr add with /25) and try the printer and the NAS
+  again: one of them is now on another street. Put the /24 back to undo it.'
+note: 'From Network Incidents episode 107. Video: https://youtu.be/jlJwVhE4WSI. Your changes last until the lab
+  is redeployed.'
+objectives:
+- On pc, `ip -br addr show eth1`
+- On pc, `ip route`
+- On pc, `ipcalc -nbm 10.0.10.20/24`
+- On pc, `ip route get 10.0.10.130`
+- On pc, `ping -c 2 10.0.10.130`
+- On pc, `ip addr del 10.0.10.20/24 dev eth1`
+network_plus:
+- '1.7 IPv4 addressing: subnetting, CIDR'
+- '5.5 Command-line tools: ip'
+ready:
+- name: 'pc: ping -c1 -W1 10.0.10.130'
+  node: pc
+  cmd: ping -c1 -W1 10.0.10.130
+  expect: 1 received
+- name: 'pc: ping -c1 -W1 10.0.10.50'
+  node: pc
+  cmd: ping -c1 -W1 10.0.10.50
+  expect: 1 received

@@ -1,0 +1,20 @@
+# packetlab reads this file and incidents/; ./lab.sh uses the same checks.
+title: A name that resolves to nothing
+description: A planner makes a new DNS plan for db.homelab.test every second; two enactors apply the newest plan
+  to a small DNS service, each checking once beforehand that it's newer, then clean up old plans. Two load balancers
+  sit behind the name.
+note: 'From Network Incidents episode 012. Video: https://youtu.be/9TRUjkbSCUc. Your changes last until the lab
+  is redeployed.'
+objectives:
+- 'From the client, `dig db.homelab.test`: the name and its two load balancers.'
+- 'On dns, `dnsctl show`: the plan the name uses now. Run it again: the planner makes a new plan every second.'
+- 'On enactor-a, `tail /var/log/enactor.log`: each plan it checked and applied.'
+network_plus:
+- '3.4 Name resolution: DNS'
+- 5.1 Troubleshooting methodology
+- '5.5 Command-line tools: dig'
+ready:
+- name: 'client: dig +short db.homelab.test'
+  node: client
+  cmd: dig +short db.homelab.test
+  expect: ^10\.0\.20\.11$

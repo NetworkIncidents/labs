@@ -11,11 +11,50 @@ HINTS=(
   'From jobs-a, ask the database a few times: for i in $(seq 12); do curl -s -m 2 -o /dev/null -w '"'"'%{http_code} '"'"' db/runner; done. Do all the calls fail, or only some?'
   'Moving region A'"'"'s jobs to region B (echo jobs-b > /etc/jobs/jobs-a-target on the client) looks like a fix. Try it, then curl -s jobs-b/status. Put them back with echo jobs-a.'
   'A call that never answers holds a worker for the whole timeout. cat /etc/jobs/db-timeout on jobs-a: how long is that?'
-  'Fail fast and retry: echo 1 > /etc/jobs/db-timeout on jobs-a, give the queue a minute to drain, then send-jobs jobs-a 20 again. The link is still partly broken.'
 )
 
+match() {
+  python3 -c 'import re,sys; sys.exit(0 if re.search(sys.argv[2], sys.argv[1], re.M | re.S) else 1)' "$1" "$2"
+}
+
+# step NODE TIMEOUT CMD: one inject step, as packetlab runs it (retried up to 10 times, 2 s apart)
+step() {
+  local i
+  for i in 1 2 3 4 5 6 7 8 9 10; do
+    timeout "$2" docker exec "clab-$LAB-$1" sh -c "$3" >/dev/null 2>&1 && return 0
+    sleep 2
+  done
+  echo "break step failed on $1: $3" >&2; return 1
+}
+
+# power NODE stop|start: turn a device off or on (only devices without cables of their own, like packetlab)
+power() {
+  if [[ $2 == stop ]]; then docker stop -t 3 "clab-$LAB-$1" >/dev/null; else docker start "clab-$LAB-$1" >/dev/null; fi
+}
+
+# ready: the lab has come up (packetlab's lab.yml ready). healthy: the fault is fixed (packetlab's incident check)
+ready() {
+  out=$(timeout 20 docker exec clab-waiting-calls-sink-it-client sh -c 'curl -s jobs-a/status' 2>&1) || { why='client: curl -s jobs-a/status'; return 1; }
+  match "$out" 'jobs queued 0' || { why='client: curl -s jobs-a/status'; return 1; }
+  out=$(timeout 20 docker exec clab-waiting-calls-sink-it-client sh -c 'send-jobs jobs-a 20' 2>&1) || { why='client: send-jobs jobs-a 20'; return 1; }
+  match "$out" '20 started within 5 s' || { why='client: send-jobs jobs-a 20'; return 1; }
+}
+
 healthy() {
-  docker exec clab-waiting-calls-sink-it-client send-jobs jobs-a 20 2>&1 | grep -qP '20 started within 5 s' || { why='client: send-jobs jobs-a 20'; return 1; }
+  out=$(timeout 20 docker exec clab-waiting-calls-sink-it-client sh -c 'curl -s jobs-a/status' 2>&1) || { why='region A'"'"'s queue is empty'; return 1; }
+  match "$out" 'jobs queued 0' || { why='region A'"'"'s queue is empty'; return 1; }
+  out=$(timeout 20 docker exec clab-waiting-calls-sink-it-client sh -c 'send-jobs jobs-a 20' 2>&1) || { why='region A'"'"'s jobs start within 5 s'; return 1; }
+  match "$out" '20 started within 5 s' || { why='region A'"'"'s jobs start within 5 s'; return 1; }
+}
+
+# the fault: packetlab's inject steps for this incident (incidents/), or scripts/break.sh
+do_break() {
+  step db 20 'iptables -C INPUT -i eth1 -p tcp --dport 80 -m u32 --u32 '"'"'0>>22&0x3C@0>>17&0x3=0'"'"' -j DROP 2>/dev/null || iptables -A INPUT -i eth1 -p tcp --dport 80 -m u32 --u32 '"'"'0>>22&0x3C@0>>17&0x3=0'"'"' -j DROP'
+}
+
+wait_ready() {
+  local deadline=$((SECONDS + $1))
+  until ready; do (( SECONDS < deadline )) || return 1; sleep 2; done
 }
 
 # wait_for healthy|broken SECONDS: poll until the lab is in that state, or give up
@@ -32,12 +71,13 @@ case "${1:-}" in
   up)
     containerlab deploy -t topology.clab.yml --reconfigure
     echo "Waiting for the lab to come up..."
-    wait_for healthy 120 && echo "Lab is up and healthy. Next: ./lab.sh break" \
-      || { echo "Lab came up but isn't healthy yet ($why). Try ./lab.sh check in a minute." >&2; exit 1; }
+    wait_ready 180 && echo "Lab is up. Next: ./lab.sh break" \
+      || { echo "Lab came up but isn't ready yet ($why). Try ./lab.sh up again in a minute." >&2; exit 1; }
     rm -f .hint ;;
   break)
     echo "Breaking the lab (this can take up to 60 seconds)..."
-    ./scripts/break.sh
+    do_break
+    wait_for broken 60 || { echo "The fault didn't show within 60 s: $why" >&2; exit 1; }
     rm -f .hint
     echo "Broken. On the client, send-jobs jobs-a 20: almost none of the jobs start within 5 seconds."
     echo "Find out why. ./lab.sh hint gives one hint at a time; ./lab.sh check tells you when it's fixed." ;;

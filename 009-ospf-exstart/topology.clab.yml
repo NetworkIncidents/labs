@@ -7,24 +7,40 @@ topology:
   nodes:
     r1:
       kind: linux
+      labels: {opt.x: 340, opt.y: 280, opt.role: router}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW, SYS_ADMIN]
       binds:
         - configs/r1/daemons:/etc/frr/daemons
         - configs/r1/frr.conf:/etc/frr/frr.conf
         - configs/r1/vtysh.conf:/etc/frr/vtysh.conf
     r2:
       kind: linux
+      labels: {opt.x: 560, opt.y: 280, opt.role: router}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW, SYS_ADMIN]
       binds:
         - configs/r2/daemons:/etc/frr/daemons
         - configs/r2/frr.conf:/etc/frr/frr.conf
         - configs/r2/vtysh.conf:/etc/frr/vtysh.conf
     h1:
       kind: linux
+      labels: {opt.x: 120, opt.y: 280, opt.role: host, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: nicolaka/netshoot:v0.16
       exec:
         - ip addr add 10.0.1.10/24 dev eth1
         - ip route replace default via 10.0.1.1 dev eth1
     h2:
       kind: linux
+      labels: {opt.x: 780, opt.y: 280, opt.role: host, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: nicolaka/netshoot:v0.16
       exec:
         - ip addr add 10.0.2.10/24 dev eth1

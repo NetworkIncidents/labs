@@ -47,9 +47,17 @@
   ],
   "checks": [
     {
+      "name": "the name resolves to the load balancers",
       "node": "client",
       "cmd": "dig +short db.homelab.test",
       "expect": "^10\\.0\\.20\\.11$"
+    },
+    {
+      "name": "the DNS record is whole again",
+      "node": "dns",
+      "cmd": "dnsctl show",
+      "expect": "addresses: 10\\.0\\.20\\.11 10\\.0\\.20\\.12",
+      "expect_not": "NEEDS REPAIR"
     }
   ],
   "pings": [

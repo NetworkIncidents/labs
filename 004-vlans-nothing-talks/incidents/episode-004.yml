@@ -1,0 +1,25 @@
+# The fault from episode 004, as a packetlab incident (./lab.sh break runs the same inject steps).
+title: The PC can't reach the media server
+difficulty: 2
+summary: Same switch, different VLANs, and nothing gets across.
+ticket: TICKET · pc can't reach the media server. After last night's switch cleanup, the pc times out on http://10.0.20.80.
+  The server and the NAS can still reach each other. Get the pc reaching the server again.
+inject:
+- node: sw
+  cmd: bridge vlan del vid 20 dev eth1 || true
+check:
+- name: 'pc: curl -s -m 3 http://10.0.20.80'
+  node: pc
+  cmd: curl -s -m 3 http://10.0.20.80
+  expect: It works
+hints:
+- Start on the server's side. Can the server reach its own gateway, 10.0.20.1? What does ip neigh say about it?
+- The server can reach the NAS on the same VLAN, and the PC can reach its gateway on VLAN 10. So what's different
+  about VLAN 20's way out?
+- On the router, ip -br addr show type vlan lists its VLAN interfaces. Are both there?
+- On the switch, bridge vlan show lists the VLANs each port carries. Which VLANs does eth1, the trunk to the router,
+  carry?
+explain: 'The trunk port to the router (the switch''s eth1) no longer carries VLAN 20. Devices on VLAN 20 can still
+  talk to each other through the switch, but their gateway, the router''s VLAN 20 interface, is only reachable over
+  the trunk. Fix: on the switch, `bridge vlan add vid 20 dev eth1`. Lesson: every VLAN the router routes for has
+  to be allowed on the trunk.'

@@ -1,0 +1,23 @@
+# packetlab reads this file and incidents/; ./lab.sh uses the same checks.
+title: Ping works, websites don't
+description: A homelab client can ping the web server by its address, but loading the site by name fails. The client,
+  a router, a web server and the homelab's DNS server, each in its own container.
+note: 'From Network Incidents episode 001. Video: https://youtu.be/Q-ZxXCEbYa4. Your changes last until the lab
+  is redeployed.'
+objectives:
+- 'From the client, `curl http://web.homelab.test`: the homelab''s web page, by name.'
+- 'On the client, `cat /etc/resolv.conf`: which server it asks for names. Then `dig web.homelab.test` to ask it.'
+- 'From the client, `ping -c 2 10.0.20.80`: the web server by address, no names involved.'
+network_plus:
+- '3.4 Name resolution: DNS'
+- 5.1 Troubleshooting methodology
+- '5.5 Command-line tools: dig, ping'
+ready:
+- name: 'client: dig +short web.homelab.test'
+  node: client
+  cmd: dig +short web.homelab.test
+  expect: ^10\.0\.20\.80$
+- name: 'client: curl -sS -m 5 http://web.homelab.test'
+  node: client
+  cmd: curl -sS -m 5 http://web.homelab.test
+  expect: It works

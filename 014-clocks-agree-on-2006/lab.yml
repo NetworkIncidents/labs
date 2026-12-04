@@ -1,0 +1,28 @@
+# packetlab reads this file and incidents/; ./lab.sh uses the same checks.
+title: Every clock agrees on 2006
+description: 'One time network. nmi is the national time reference; syd2 and mel2 take their time from it (stratum
+  2); syd3, mel3 and perth3 serve the next level (stratum 3), and mme, a core node, takes its time from those three.
+  mel3 also has its own reference, a GPS card. Every node runs chrony with -x, so it never changes your computer''s
+  clock: a wrong date only lives in chrony''s own estimate.'
+note: 'From Network Incidents episode 014. Video: https://youtu.be/RxSKxE_NDV4. Your changes last until the lab
+  is redeployed.'
+objectives:
+- 'On mme, `chronyc sources`: the three servers it takes its time from.'
+- 'On mme, `chronyc tracking`: its reference, stratum and the date it believes.'
+- 'On mel3, `chronyc tracking`: a stratum 1 server with its own reference, the GPS card.'
+network_plus:
+- '3.4 Time protocols: NTP'
+- 3.1 Change management and configuration management
+ready:
+- name: 'mme: chronyc tracking'
+  node: mme
+  cmd: chronyc tracking
+  expect: 'Ref time \(UTC\)\s*: .* 2026'
+- name: 'syd3: chronyc sources'
+  node: syd3
+  cmd: chronyc sources
+  expect: mel2\s+2\s+\d+\s+377
+- name: 'perth3: chronyc sources'
+  node: perth3
+  cmd: chronyc sources
+  expect: \^\* (syd2|mel2)

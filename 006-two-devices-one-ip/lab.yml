@@ -1,0 +1,19 @@
+# packetlab reads this file and incidents/; ./lab.sh uses the same checks.
+title: Two devices, one IP
+description: 'A homelab on one switch: a PC, a NAS that serves the family photos, and a new printer. Each device
+  is its own container. Someone set the printer up by hand, and now two devices answer for the same address.'
+note: 'From Network Incidents episode 006. Video: https://youtu.be/OA4BazNJ3xQ. Your changes last until the lab
+  is redeployed.'
+objectives:
+- 'From the pc, `curl -s http://10.0.10.30`: the NAS''s family photos page.'
+- 'On the pc, `ip neigh`: the MAC address it uses for each device. Compare with `ip -br link show eth1` on the nas.'
+- 'On the switch, `bridge fdb show br br0`: which port each MAC address was seen on.'
+network_plus:
+- '5.3 Incorrect IP address: duplicate IP address'
+- '5.5 Command-line tools: ip neigh (the arp table)'
+- '5.5 Device commands: the switch''s MAC address table'
+ready:
+- name: 'pc: curl -s -m 3 http://10.0.10.30'
+  node: pc
+  cmd: curl -s -m 3 http://10.0.10.30
+  expect: 'NAS: family photos'

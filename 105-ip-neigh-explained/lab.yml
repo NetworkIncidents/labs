@@ -1,0 +1,21 @@
+# packetlab reads this file and incidents/; ./lab.sh uses the same checks.
+title: ip neigh, explained
+description: 'Two small home networks joined by a router: a PC and a NAS on one side, a web server and a printer
+  on the other. Every MAC address ends in something easy to read (the PC in 20, the NAS in 30, the router in 01).
+  Open a shell on the PC, read its neighbour table with ip neigh, ping the NAS and watch it join the table, then
+  reach the web server on the other network and see which MAC address your PC actually used to get there.'
+note: 'From Network Incidents episode 105. Video: https://youtu.be/VOgZlYDrgV4. Your changes last until the lab
+  is redeployed.'
+objectives:
+- On pc, `ip neigh`
+- On pc, `ping -c 1 10.0.10.30`
+- On nas, `ip link show eth1`
+- On pc, `ping -c 1 10.0.20.80`
+- On pc, `ping -c 5 10.0.10.99`
+network_plus:
+- '5.5 Command-line tools: ip neigh (the arp table)'
+ready:
+- name: 'pc: ping -c 1 -W 1 10.0.20.80'
+  node: pc
+  cmd: ping -c 1 -W 1 10.0.20.80
+  expect: ' 0% packet loss'

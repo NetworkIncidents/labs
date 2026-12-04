@@ -1,0 +1,22 @@
+# packetlab reads this file and incidents/; ./lab.sh uses the same checks.
+title: Self-hosted app works at home, not from outside
+description: A media server on a home network loads fine at home but not from a phone on mobile data. The phone,
+  a stand-in for the internet, the home router (NAT and one port forward, TCP 8096), a switch, the server and a
+  laptop at home, each in its own container.
+note: 'From Network Incidents episode 003. Video: https://youtu.be/VlzxDQT03O8. Your changes last until the lab
+  is redeployed.'
+objectives:
+- 'From the laptop, `curl http://10.0.10.50:8096`: the media server, from inside the house.'
+- 'From the phone, `curl -m 5 http://203.0.113.10:8096`: the same server from outside, through the router''s port
+  forward.'
+- 'On the router, `iptables -t nat -L PREROUTING -n -v --line-numbers`: the port forward and how many packets it
+  has matched.'
+network_plus:
+- '2.1 Address translation: NAT'
+- '3.4 Dynamic addressing: DHCP reservations'
+- '5.5 Command-line tools: ip, ping'
+ready:
+- name: 'phone: curl -s -m 3 http://203.0.113.10:8096'
+  node: phone
+  cmd: curl -s -m 3 http://203.0.113.10:8096
+  expect: It works

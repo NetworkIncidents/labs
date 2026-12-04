@@ -29,16 +29,16 @@
   ],
   "checks": [
     {
+      "name": "client: dig +short web.homelab.test",
       "node": "client",
       "cmd": "dig +short web.homelab.test",
-      "expect": "^10\\.0\\.20\\.80$",
-      "timeout": 60
+      "expect": "^10\\.0\\.20\\.80$"
     },
     {
+      "name": "client: curl -sS -m 5 http://web.homelab.test",
       "node": "client",
       "cmd": "curl -sS -m 5 http://web.homelab.test",
-      "expect": "It works",
-      "timeout": 60
+      "expect": "It works"
     }
   ],
   "pings": [

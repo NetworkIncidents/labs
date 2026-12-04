@@ -6,7 +6,7 @@ A homelab split into two VLANs on one managed switch: the PC on VLAN 10, a media
 
 ## Run it
 
-You need Docker and containerlab on Linux (or WSL2, or a Linux VM): see https://networkincidents.ca/run-the-labs/ for the install
+You need Docker, containerlab and Python 3 on Linux (or WSL2, or a Linux VM): see https://networkincidents.ca/run-the-labs/ for the install
 steps. Then, from this folder:
 
 ```bash

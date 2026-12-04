@@ -1,0 +1,32 @@
+# The fault from episode 002, as a packetlab incident (./lab.sh break runs the same inject steps).
+title: The NAS can't reach the web server
+difficulty: 1
+summary: The PC next to it answers. Anything further away doesn't.
+ticket: TICKET · nas can't reach the web server. Since a settings change on the nas this morning, it can't load
+  http://10.0.20.80, the web server on the other subnet. The PC on its own network (10.0.10.20) still answers its
+  pings. Get the nas reaching the web server again.
+inject:
+- node: nas
+  cmd: ip route replace default via 10.0.10.254 dev eth1
+check:
+- name: the nas reaches the web server
+  node: nas
+  cmd: ping -c 1 -W 1 10.0.20.80
+  expect: ' 0% packet loss'
+- name: the web page loads on the nas
+  node: nas
+  cmd: curl -s -m 5 http://10.0.20.80
+  expect: It works
+- name: the nas's default route goes via the router (10.0.10.1)
+  node: nas
+  cmd: ip route show default
+  expect: 'via 10\.0\.10\.1 '
+hints:
+- Local traffic works and everything else doesn't. Which device does the nas send traffic to when the address isn't
+  on its own network?
+- ip route on the nas shows its default gateway. Is that the router's address?
+- ip neigh on the nas shows whether anything ever answered at that gateway address.
+explain: 'The nas''s default gateway was set to 10.0.10.254, an address no device uses. Traffic for its own subnet
+  goes straight to the device, so the PC still answers. Traffic for anywhere else goes to the gateway, nothing answers
+  for it, and it''s dropped. Fix: on the nas, `ip route replace default via 10.0.10.1 dev eth1`. Lesson: when local
+  works and everything else doesn''t, check the default gateway first.'

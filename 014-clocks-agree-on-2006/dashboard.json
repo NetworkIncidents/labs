@@ -47,22 +47,28 @@
   ],
   "checks": [
     {
+      "name": "mme's clock says 2026",
       "node": "mme",
       "cmd": "chronyc tracking",
-      "expect": "Ref time \\(UTC\\)\\s*: .* 2026",
-      "timeout": 90
+      "expect": "Ref time \\(UTC\\)\\s*: .* 2026"
     },
     {
+      "name": "mel3 serves 2026",
+      "node": "mel3",
+      "cmd": "chronyc tracking",
+      "expect": "Ref time \\(UTC\\)\\s*: .* 2026"
+    },
+    {
+      "name": "syd3 hears mel2 again",
       "node": "syd3",
       "cmd": "chronyc sources",
-      "expect": "mel2\\s+2\\s+\\d+\\s+377",
-      "timeout": 60
+      "expect": "mel2\\s+2\\s+\\d+\\s+377"
     },
     {
+      "name": "perth3 follows a stratum 2 server",
       "node": "perth3",
       "cmd": "chronyc sources",
-      "expect": "\\^\\* (syd2|mel2)",
-      "timeout": 60
+      "expect": "\\^\\* (syd2|mel2)"
     }
   ],
   "pings": [

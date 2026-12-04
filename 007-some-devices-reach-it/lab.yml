@@ -1,0 +1,24 @@
+# packetlab reads this file and incidents/; ./lab.sh uses the same checks.
+title: Some devices reach the NAS, some can't
+description: 'A home network on one switch, no router in the way: a PC (10.0.10.20), a NAS (10.0.10.60), a printer
+  (10.0.10.140) and a TV (10.0.10.200). Everything worked until the NAS got its address typed in by hand.'
+note: 'From Network Incidents episode 007. Video: https://youtu.be/GHnEIYSB8rs. Your changes last until the lab
+  is redeployed.'
+objectives:
+- 'On each device, `ip -br addr show eth1`: its address, and the mask after the slash.'
+- 'From the printer, `ping -c 2 10.0.10.60`, then `ip neigh`: did it learn the NAS''s MAC address?'
+- 'On the NAS, `ip route get 10.0.10.140`: how would it send a reply to the printer?'
+network_plus:
+- 5.1 Troubleshooting methodology
+- 5.3 Incorrect subnet mask
+- '1.7 IPv4 addressing: subnetting'
+- '5.5 Command-line tools: ip, ping'
+ready:
+- name: 'printer: ping -c1 -W1 10.0.10.60'
+  node: printer
+  cmd: ping -c1 -W1 10.0.10.60
+  expect: 1 received
+- name: 'tv: ping -c1 -W1 10.0.10.60'
+  node: tv
+  cmd: ping -c1 -W1 10.0.10.60
+  expect: 1 received

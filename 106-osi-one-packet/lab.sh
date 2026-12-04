@@ -7,10 +7,17 @@ cd "$(dirname "$0")"
 LAB=osi-one-packet
 why=""
 
+match() {
+  python3 -c 'import re,sys; sys.exit(0 if re.search(sys.argv[2], sys.argv[1], re.M | re.S) else 1)' "$1" "$2"
+}
+
 healthy() {
-  docker exec clab-osi-one-packet-pc ping -c1 -W1 10.0.20.80 2>&1 | grep -qP '1 received' || { why='pc: ping -c1 -W1 10.0.20.80'; return 1; }
-  docker exec clab-osi-one-packet-web ss -ltn 2>&1 | grep -qP ':80 ' || { why='web: ss -ltn'; return 1; }
-  docker exec clab-osi-one-packet-web pgrep tcpdump 2>&1 | grep -qP '^\d+' || { why='web: pgrep tcpdump'; return 1; }
+  out=$(timeout 20 docker exec clab-osi-one-packet-pc sh -c 'ping -c1 -W1 10.0.20.80' 2>&1) || { why='pc: ping -c1 -W1 10.0.20.80'; return 1; }
+  match "$out" '1 received' || { why='pc: ping -c1 -W1 10.0.20.80'; return 1; }
+  out=$(timeout 20 docker exec clab-osi-one-packet-web sh -c 'ss -ltn' 2>&1) || { why='web: ss -ltn'; return 1; }
+  match "$out" ':80 ' || { why='web: ss -ltn'; return 1; }
+  out=$(timeout 20 docker exec clab-osi-one-packet-web sh -c 'pgrep tcpdump' 2>&1) || { why='web: pgrep tcpdump'; return 1; }
+  match "$out" '^\d+' || { why='web: pgrep tcpdump'; return 1; }
 }
 
 wait_healthy() {

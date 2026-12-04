@@ -1,0 +1,39 @@
+# The fault from episode 014, as a packetlab incident (./lab.sh break runs the same inject steps).
+title: Every clock says it's 2006
+difficulty: 4
+summary: The time network agrees, and it's wrong.
+ticket: TICKET · mme thinks it's 2006. On mme, chronyc tracking says its reference time is in November 2006. mel2,
+  one of the stratum 2 servers, has been offline since overnight maintenance. Get the time network back to the right
+  date, mel2 included.
+inject:
+- node: mel2
+  cmd: ip link set eth1 down
+- node: mel3
+  cmd: chronyc manual on >/dev/null && chronyc settime "Nov 22, 2006 $(date -u +%H:%M:%S)" >/dev/null
+check:
+- name: mme's clock says 2026
+  node: mme
+  cmd: chronyc tracking
+  expect: 'Ref time \(UTC\)\s*: .* 2026'
+- name: mel3 serves 2026
+  node: mel3
+  cmd: chronyc tracking
+  expect: 'Ref time \(UTC\)\s*: .* 2026'
+- name: syd3 hears mel2 again
+  node: syd3
+  cmd: chronyc sources
+  expect: mel2\s+2\s+\d+\s+377
+- name: perth3 follows a stratum 2 server
+  node: perth3
+  cmd: chronyc sources
+  expect: \^\* (syd2|mel2)
+hints:
+- 'On mme, chronyc sources: which servers is it using, and which one has it marked x (outvoted)?'
+- 'On syd3, chronyc sources: is its stratum 2 server, mel2, answering? Who else does it listen to?'
+- 'On mel3, chronyc tracking: what is its reference, and what date does it give?'
+- 'Give mel3 the national reference instead of its GPS card: chronyc add server nmi iburst minpoll 0 maxpoll 1.'
+explain: 'mel3''s reference, a GPS card, went back 1024 weeks to November 2006, and mel3 served that date. With
+  mel2 offline, syd3 was left repeating mel3. mme takes its time from three servers, and two of them traced back
+  to the same bad clock, so the wrong date had the majority. Fix: give mel3 the national reference instead of trusting
+  the card (on mel3, `chronyc add server nmi iburst minpoll 0 maxpoll 1`), and bring mel2 back (on mel2, `ip link
+  set eth1 up`). Lesson: sources that agree aren''t independent if they trace back to one clock.'

@@ -17,22 +17,22 @@
   ],
   "checks": [
     {
+      "name": "pc: ping -c1 -W1 10.0.20.80",
       "node": "pc",
       "cmd": "ping -c1 -W1 10.0.20.80",
-      "expect": "1 received",
-      "timeout": 60
+      "expect": "1 received"
     },
     {
+      "name": "web: ss -ltn",
       "node": "web",
       "cmd": "ss -ltn",
-      "expect": ":80 ",
-      "timeout": 30
+      "expect": ":80 "
     },
     {
+      "name": "web: pgrep tcpdump",
       "node": "web",
       "cmd": "pgrep tcpdump",
-      "expect": "^\\d+",
-      "timeout": 30
+      "expect": "^\\d+"
     }
   ],
   "pings": [

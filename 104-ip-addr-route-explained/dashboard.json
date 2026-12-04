@@ -41,17 +41,17 @@
   ],
   "checks": [
     {
+      "name": "pc: ping -c 1 -W 1 10.0.20.80",
       "node": "pc",
       "cmd": "ping -c 1 -W 1 10.0.20.80",
-      "expect": " 0% packet loss",
-      "timeout": 60
+      "expect": " 0% packet loss"
     },
     {
+      "name": "pc: ip addr show eth1",
       "node": "pc",
       "cmd": "ip addr show eth1",
-      "reject": "altname",
       "expect": "inet 10\\.0\\.10\\.20/24",
-      "timeout": 30
+      "expect_not": "altname"
     }
   ],
   "pings": [

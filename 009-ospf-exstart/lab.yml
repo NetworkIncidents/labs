@@ -1,0 +1,30 @@
+# packetlab reads this file and incidents/; ./lab.sh uses the same checks.
+title: OSPF stuck in Exchange
+description: Two routers, r1 and r2, share one link and run OSPF (FRR) across it. Host h1 sits behind r1 and h2
+  behind r2. When OSPF works, each router learns the network behind the other and h1 can reach h2.
+note: 'From Network Incidents episode 009. Video: https://youtu.be/QgCYu0Gz1CQ. Your changes last until the lab
+  is redeployed.'
+objectives:
+- 'Open h1 and `ping -c 3 10.0.2.10`: h2, two routers away.'
+- 'On r1, `show ip ospf neighbor`: r2 should be Full. Then `show ip route ospf`: which networks did r1 learn from
+  r2?'
+- 'Capture the r1–r2 cable and click an OSPF Hello. Hellos every second here, a 4-second dead interval: how long
+  would a dead link take to notice?'
+- 'On r1 and r2, `show interface eth1`. Note the MTU: it matters in this episode.'
+network_plus:
+- '2.1 Dynamic routing: OSPF'
+- 2.2 Maximum transmission unit (MTU)
+- 5.5 Protocol analyzer
+ready:
+- name: 'r1: vtysh -c "show ip ospf neighbor"'
+  node: r1
+  cmd: vtysh -c "show ip ospf neighbor"
+  expect: Full
+- name: 'r1: vtysh -c "show ip route ospf"'
+  node: r1
+  cmd: vtysh -c "show ip route ospf"
+  expect: 10\.0\.2\.0/24
+- name: 'h1: ping -c 1 -W 1 10.0.2.10'
+  node: h1
+  cmd: ping -c 1 -W 1 10.0.2.10
+  expect: ' 0% packet loss'

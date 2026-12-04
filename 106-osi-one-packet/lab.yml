@@ -1,0 +1,33 @@
+# packetlab reads this file and incidents/; ./lab.sh uses the same checks.
+title: The OSI model in one real packet
+description: 'A PC fetches a web page from a server on another network, through one router. Every interface has
+  a readable MAC address (02:00:00:00:<network>:<host>). Capture the request on the PC with tcpdump and read its
+  layers with tshark; the web server has been capturing since it started (/arrived.pcap), so compare the same packet
+  on both sides of the router: the Ethernet header and TTL change, the IP addresses and ports don''t.'
+note: 'From Network Incidents episode 106. Video: https://youtu.be/5Eoc3mwtf6Y. Your changes last until the lab
+  is redeployed.'
+objectives:
+- On pc, `timeout 5 tcpdump -c 10 -i eth1 -w pc.pcap tcp port 80 & sleep 1; curl -s http://10.0.20.80/; wait`
+- On pc, `tshark -r pc.pcap -Y http.request -O http`
+- On pc, `ip route`
+- On pc, `ip neigh`
+- On r1, `ip route`
+- On r1, `ip neigh`
+network_plus:
+- '1.1 OSI reference model: layers 1, 2, 3, 4 and 7'
+- '1.4 Protocols and ports: HTTP (80)'
+- '5.5 Command-line tools: tcpdump, ip'
+- 5.5 Protocol analyzer
+ready:
+- name: 'pc: ping -c1 -W1 10.0.20.80'
+  node: pc
+  cmd: ping -c1 -W1 10.0.20.80
+  expect: 1 received
+- name: 'web: ss -ltn'
+  node: web
+  cmd: ss -ltn
+  expect: ':80 '
+- name: 'web: pgrep tcpdump'
+  node: web
+  cmd: pgrep tcpdump
+  expect: ^\d+

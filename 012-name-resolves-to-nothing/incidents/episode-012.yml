@@ -1,0 +1,49 @@
+# The fault from episode 012, as a packetlab incident (./lab.sh break runs the same inject steps).
+title: A name that resolves to nothing
+difficulty: 4
+summary: The servers are up. Their name points nowhere.
+ticket: TICKET · db.homelab.test doesn't resolve. From the client, curl http://db.homelab.test can't resolve the
+  name, but both load balancers (10.0.20.11, 10.0.20.12) answer by address. The DNS automation is running normally.
+  Get the name working again.
+inject:
+- node: dns
+  cmd: 'p=r53; pkill -f ''r5[3].py''; sleep 0.3; : > /var/log/r53.log; nohup python3 /opt/lab/$p.py >/dev/null 2>&1
+    &'
+- node: planner
+  cmd: p=planner; pkill -f 'planne[r].py'; sleep 0.3; nohup python3 /opt/lab/$p.py >/dev/null 2>&1 &
+- node: enactor-a
+  cmd: 'p=enactor; pkill -f ''enacto[r].py''; sleep 0.3; : > /var/log/enactor.log; rm -f /etc/enactor/slow; nohup
+    python3 /opt/lab/$p.py enactor-a >/dev/null 2>&1 &'
+- node: enactor-b
+  cmd: 'p=enactor; pkill -f ''enacto[r].py''; sleep 0.3; : > /var/log/enactor.log; rm -f /etc/enactor/slow; nohup
+    python3 /opt/lab/$p.py enactor-b >/dev/null 2>&1 &'
+- node: dns
+  timeout: 40
+  cmd: until dnsctl show 2>/dev/null | grep -qE 'plan (10[5-9]|1[1-9][0-9]|[2-9][0-9][0-9]) '; do sleep 0.2; done
+- node: enactor-a
+  cmd: enactorctl slow 3 4 >/dev/null
+- node: dns
+  timeout: 45
+  cmd: until dnsctl show 2>/dev/null | grep -q 'NEEDS REPAIR'; do sleep 0.2; done
+check:
+- name: the name resolves to the load balancers
+  node: client
+  cmd: dig +short db.homelab.test
+  expect: ^10\.0\.20\.11$
+- name: the DNS record is whole again
+  node: dns
+  cmd: dnsctl show
+  expect: 'addresses: 10\.0\.20\.11 10\.0\.20\.12'
+  expect_not: NEEDS REPAIR
+hints:
+- 'dig db.homelab.test: is it NXDOMAIN, a server that never answered, or something else? Read the status and the
+  ANSWER count.'
+- On the dns node, dnsctl show lists each name's plan and addresses.
+- 'The DNS service logs every change: /var/log/r53.log on the dns node. Look at the last few lines.'
+- Each enactor logs to /var/log/enactor.log. What did enactor-a check, and when did it finally write?
+explain: 'Two enactors apply the planner''s newest plan to the DNS record, each checking once beforehand that its
+  plan is newer. enactor-a was slow: by the time it wrote its plan, it was old, so it overwrote a newer one. Then
+  the clean-up deleted old plans by age, including the one the record now used, and the record was left with no
+  addresses, in a state the automation can''t repair. Each piece did something safe on its own. Fix: on dns, `dnsctl
+  repair db.homelab.test`, then `dnsctl guard on` so older plans and deleting a plan in use are refused. Lesson:
+  a check long before the write is a race; clean-up must ask whether something still uses what it deletes.'

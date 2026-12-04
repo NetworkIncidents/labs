@@ -1,0 +1,31 @@
+# The fault from episode 006, as a packetlab incident (./lab.sh break runs the same inject steps).
+title: The photos page shows a printer
+difficulty: 2
+summary: Right address, wrong device.
+ticket: TICKET · the photos page shows a printer. On the pc, http://10.0.10.30 should be the NAS's family photos,
+  but the printer's admin page comes back. The new printer was set up by hand. Get the photos page back.
+inject:
+- node: nas
+  cmd: ip neigh flush dev eth1
+- node: printer
+  cmd: ip addr replace 10.0.10.30/24 dev eth1 && (arping -q -U -c 2 -I eth1 10.0.10.30 || true)
+check:
+- name: the photos page comes from the NAS
+  node: pc
+  cmd: curl -s -m 3 http://10.0.10.30
+  expect: 'NAS: family photos'
+- name: only the NAS uses 10.0.10.30
+  node: printer
+  cmd: ip -br addr show eth1
+  expect_not: 10\.0\.10\.30/
+hints:
+- Ping works, so something answers at 10.0.10.30. Which device? On the pc, ip neigh shows the MAC address it has
+  for it.
+- On the nas, ip -br link show eth1 shows its own MAC. Does it match what the pc has?
+- arping -b -c 2 -I eth1 10.0.10.30 on the pc prints every device that answers for that address. How many are there?
+- On the switch, bridge fdb show br br0 shows which port each MAC was seen on, and so which device it is.
+explain: 'The printer was given 10.0.10.30 by hand, the NAS''s address. Both answer ARP for it, and the pc keeps
+  whichever MAC address answered last, so its traffic for .30 can go to the printer. Fix: give the printer its own
+  address (on the printer, `ip addr del 10.0.10.30/24 dev eth1` and `ip addr add 10.0.10.40/24 dev eth1`), then
+  `ip neigh flush dev eth1` on the pc so it asks again. Lesson: arping lists every device that answers for an address;
+  two answers means a duplicate.'

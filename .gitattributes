@@ -1,0 +1,2 @@
+# lab files keep LF line endings on Windows checkouts too (FRR can't read CRLF config files)
+* text=auto eol=lf

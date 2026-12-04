@@ -1,0 +1,27 @@
+# packetlab reads this file and incidents/; ./lab.sh uses the same checks.
+title: ip addr and ip route, explained
+description: 'Two small home networks joined by a router: a PC and a NAS on one side, a web server and a printer
+  on the other. Open a shell on the PC and read its address and its routing table, ask ip route get which way an
+  address would go, then look at the router, which has an address on each network.'
+note: 'From Network Incidents episode 104. Video: https://youtu.be/ODhnj1IHtto. Your changes last until the lab
+  is redeployed.'
+objectives:
+- On pc, `ip -br addr show up`
+- On pc, `ip addr show eth1`
+- On pc, `ip route`
+- On pc, `ip route get 10.0.20.80`
+- On pc, `ip route get 10.0.10.30`
+- On router, `ip -br addr show up`
+network_plus:
+- '5.3 Route selection: routing table, default routes'
+- '5.5 Command-line tools: ip'
+ready:
+- name: 'pc: ping -c 1 -W 1 10.0.20.80'
+  node: pc
+  cmd: ping -c 1 -W 1 10.0.20.80
+  expect: ' 0% packet loss'
+- name: 'pc: ip addr show eth1'
+  node: pc
+  cmd: ip addr show eth1
+  expect: inet 10\.0\.10\.20/24
+  expect_not: altname

@@ -23,10 +23,10 @@
   ],
   "checks": [
     {
+      "name": "pc: curl -s -m 3 http://web.homelab.test",
       "node": "pc",
       "cmd": "curl -s -m 3 http://web.homelab.test",
-      "expect": "It works",
-      "timeout": 60
+      "expect": "It works"
     }
   ],
   "pings": [

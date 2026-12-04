@@ -1,0 +1,19 @@
+# packetlab reads this file and incidents/; ./lab.sh uses the same checks.
+title: Split into VLANs, now nothing talks
+description: 'A homelab split into two VLANs on one managed switch: the PC on VLAN 10, a media server and a NAS
+  on VLAN 20. A router routes between them over a single trunk cable from the switch. Each device is its own container.'
+note: 'From Network Incidents episode 004. Video: https://youtu.be/v0yr-NPCG00. Your changes last until the lab
+  is redeployed.'
+objectives:
+- 'On the switch, `bridge vlan show`: which VLANs each port carries, and which port is the trunk.'
+- 'On the router, `ip -br addr show type vlan`: one interface, one gateway, per VLAN.'
+- 'From the pc (VLAN 10), `curl http://10.0.20.80`: the media server on VLAN 20, routed through the router.'
+network_plus:
+- 2.2 VLANs and 802.1Q tagging
+- '5.3 Switching issues: incorrect VLAN assignment'
+- '5.5 Command-line tools: ip, ping'
+ready:
+- name: 'pc: curl -s -m 3 http://10.0.20.80'
+  node: pc
+  cmd: curl -s -m 3 http://10.0.20.80
+  expect: It works

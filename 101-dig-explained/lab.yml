@@ -1,0 +1,21 @@
+# packetlab reads this file and incidents/; ./lab.sh uses the same checks.
+title: dig, explained
+description: 'A small home network to try dig on: a PC, a switch, the homelab''s DNS server (CoreDNS, serving homelab.test)
+  and a web server. Open a shell on the PC and ask DNS questions.'
+note: 'From Network Incidents episode 101. Video: https://youtu.be/OUhudvNqb-o. Your changes last until the lab
+  is redeployed.'
+objectives:
+- On pc, `cat /etc/resolv.conf`
+- On pc, `dig web.homelab.test`
+- On pc, `dig +short web.homelab.test`
+- On pc, `dig +short nas.homelab.test`
+- On pc, `dig nope.homelab.test`
+- On pc, `dig @10.0.10.80 web.homelab.test`
+network_plus:
+- '3.4 Name resolution: DNS'
+- '5.5 Command-line tools: dig'
+ready:
+- name: 'pc: dig +short web.homelab.test'
+  node: pc
+  cmd: dig +short web.homelab.test
+  expect: ^10\.0\.10\.80$

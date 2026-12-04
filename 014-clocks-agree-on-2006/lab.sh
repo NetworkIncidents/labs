@@ -11,13 +11,57 @@ HINTS=(
   'On syd3, chronyc sources: is its stratum 2 server, mel2, answering? Who else does it listen to?'
   'On mel3, chronyc tracking: what is its reference, and what date does it give?'
   'Give mel3 the national reference instead of its GPS card: chronyc add server nmi iburst minpoll 0 maxpoll 1.'
-  'Back on mme, chronyc tracking and chronyc sources: is the date 2026 again, and which sources does it use?'
 )
 
+match() {
+  python3 -c 'import re,sys; sys.exit(0 if re.search(sys.argv[2], sys.argv[1], re.M | re.S) else 1)' "$1" "$2"
+}
+
+# step NODE TIMEOUT CMD: one inject step, as packetlab runs it (retried up to 10 times, 2 s apart)
+step() {
+  local i
+  for i in 1 2 3 4 5 6 7 8 9 10; do
+    timeout "$2" docker exec "clab-$LAB-$1" sh -c "$3" >/dev/null 2>&1 && return 0
+    sleep 2
+  done
+  echo "break step failed on $1: $3" >&2; return 1
+}
+
+# power NODE stop|start: turn a device off or on (only devices without cables of their own, like packetlab)
+power() {
+  if [[ $2 == stop ]]; then docker stop -t 3 "clab-$LAB-$1" >/dev/null; else docker start "clab-$LAB-$1" >/dev/null; fi
+}
+
+# ready: the lab has come up (packetlab's lab.yml ready). healthy: the fault is fixed (packetlab's incident check)
+ready() {
+  out=$(timeout 20 docker exec clab-clocks-agree-on-2006-mme sh -c 'chronyc tracking' 2>&1) || { why='mme: chronyc tracking'; return 1; }
+  match "$out" 'Ref time \(UTC\)\s*: .* 2026' || { why='mme: chronyc tracking'; return 1; }
+  out=$(timeout 20 docker exec clab-clocks-agree-on-2006-syd3 sh -c 'chronyc sources' 2>&1) || { why='syd3: chronyc sources'; return 1; }
+  match "$out" 'mel2\s+2\s+\d+\s+377' || { why='syd3: chronyc sources'; return 1; }
+  out=$(timeout 20 docker exec clab-clocks-agree-on-2006-perth3 sh -c 'chronyc sources' 2>&1) || { why='perth3: chronyc sources'; return 1; }
+  match "$out" '\^\* (syd2|mel2)' || { why='perth3: chronyc sources'; return 1; }
+}
+
 healthy() {
-  docker exec clab-clocks-agree-on-2006-mme chronyc tracking 2>&1 | grep -qP 'Ref time \(UTC\)\s*: .* 2026' || { why='mme: chronyc tracking'; return 1; }
-  docker exec clab-clocks-agree-on-2006-syd3 chronyc sources 2>&1 | grep -qP 'mel2\s+2\s+\d+\s+377' || { why='syd3: chronyc sources'; return 1; }
-  docker exec clab-clocks-agree-on-2006-perth3 chronyc sources 2>&1 | grep -qP '\^\* (syd2|mel2)' || { why='perth3: chronyc sources'; return 1; }
+  out=$(timeout 20 docker exec clab-clocks-agree-on-2006-mme sh -c 'chronyc tracking' 2>&1) || { why='mme'"'"'s clock says 2026'; return 1; }
+  match "$out" 'Ref time \(UTC\)\s*: .* 2026' || { why='mme'"'"'s clock says 2026'; return 1; }
+  out=$(timeout 20 docker exec clab-clocks-agree-on-2006-mel3 sh -c 'chronyc tracking' 2>&1) || { why='mel3 serves 2026'; return 1; }
+  match "$out" 'Ref time \(UTC\)\s*: .* 2026' || { why='mel3 serves 2026'; return 1; }
+  out=$(timeout 20 docker exec clab-clocks-agree-on-2006-syd3 sh -c 'chronyc sources' 2>&1) || { why='syd3 hears mel2 again'; return 1; }
+  match "$out" 'mel2\s+2\s+\d+\s+377' || { why='syd3 hears mel2 again'; return 1; }
+  out=$(timeout 20 docker exec clab-clocks-agree-on-2006-perth3 sh -c 'chronyc sources' 2>&1) || { why='perth3 follows a stratum 2 server'; return 1; }
+  match "$out" '\^\* (syd2|mel2)' || { why='perth3 follows a stratum 2 server'; return 1; }
+}
+
+# the fault: packetlab's inject steps for this incident (incidents/), or scripts/break.sh
+do_break() {
+  step mel2 20 'ip link set eth1 down'
+  step mel3 20 'chronyc manual on >/dev/null && chronyc settime "Nov 22, 2006 $(date -u +%H:%M:%S)" >/dev/null'
+}
+
+wait_ready() {
+  local deadline=$((SECONDS + $1))
+  until ready; do (( SECONDS < deadline )) || return 1; sleep 2; done
 }
 
 # wait_for healthy|broken SECONDS: poll until the lab is in that state, or give up
@@ -34,12 +78,13 @@ case "${1:-}" in
   up)
     containerlab deploy -t topology.clab.yml --reconfigure
     echo "Waiting for the lab to come up..."
-    wait_for healthy 120 && echo "Lab is up and healthy. Next: ./lab.sh break" \
-      || { echo "Lab came up but isn't healthy yet ($why). Try ./lab.sh check in a minute." >&2; exit 1; }
+    wait_ready 180 && echo "Lab is up. Next: ./lab.sh break" \
+      || { echo "Lab came up but isn't ready yet ($why). Try ./lab.sh up again in a minute." >&2; exit 1; }
     rm -f .hint ;;
   break)
     echo "Breaking the lab (this can take up to 60 seconds)..."
-    ./scripts/break.sh
+    do_break
+    wait_for broken 60 || { echo "The fault didn't show within 60 s: $why" >&2; exit 1; }
     rm -f .hint
     echo "Broken. On mme, chronyc tracking says its reference time is in November 2006."
     echo "Find out why. ./lab.sh hint gives one hint at a time; ./lab.sh check tells you when it's fixed." ;;

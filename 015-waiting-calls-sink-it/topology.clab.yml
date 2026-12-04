@@ -4,6 +4,10 @@ topology:
   nodes:
     client:                      # both regions' users: steady load to each, and the send-jobs test command
       kind: linux
+      labels: {opt.x: 120, opt.y: 280, opt.role: host, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: nicolaka/netshoot:v0.16
       binds:
         - configs/client/hosts:/etc/hosts
@@ -17,15 +21,22 @@ topology:
         - sh -c 'nohup python3 /opt/loadgen.py jobs-b 3 >/dev/null 2>&1 &'
     core:                        # the network between the users and the two regions
       kind: linux
+      labels: {opt.x: 340, opt.y: 280, opt.role: host, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
+      sysctls: {net.ipv4.ip_forward: 1}
       image: nicolaka/netshoot:v0.16
       exec:
         - ip addr add 10.0.10.1/24 dev eth1
         - ip addr add 10.0.21.1/24 dev eth2
         - ip addr add 10.0.22.1/24 dev eth3
-        - sysctl -w net.ipv4.ip_forward=1
-        - ip link set eth0 down
     jobs-a:                      # region A's job service: 8 workers
       kind: linux
+      labels: {opt.x: 560, opt.y: 240, opt.role: host, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: nicolaka/netshoot:v0.16
       binds:
         - configs/jobs/hosts-a:/etc/hosts
@@ -34,12 +45,15 @@ topology:
         - ip addr add 10.0.21.10/24 dev eth1
         - ip addr add 10.0.31.10/24 dev eth2
         - ip route replace default via 10.0.21.1 dev eth1
-        - ip link set eth0 down
         - mkdir -p /etc/jobs
         - sh -c 'echo 30 > /etc/jobs/db-timeout'
         - sh -c 'nohup python3 /opt/jobsvc.py jobs-a 8 >/dev/null 2>&1 &'
     jobs-b:                      # region B's job service: 2 workers, sized for its own load
       kind: linux
+      labels: {opt.x: 560, opt.y: 320, opt.role: host, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: nicolaka/netshoot:v0.16
       binds:
         - configs/jobs/hosts-b:/etc/hosts
@@ -48,19 +62,21 @@ topology:
         - ip addr add 10.0.22.10/24 dev eth1
         - ip addr add 10.0.32.10/24 dev eth2
         - ip route replace default via 10.0.22.1 dev eth1
-        - ip link set eth0 down
         - mkdir -p /etc/jobs
         - sh -c 'echo 30 > /etc/jobs/db-timeout'
         - sh -c 'nohup python3 /opt/jobsvc.py jobs-b 2 >/dev/null 2>&1 &'
     db:                          # the database both regions depend on, over their own links
       kind: linux
+      labels: {opt.x: 780, opt.y: 280, opt.role: host, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
       image: nicolaka/netshoot:v0.16
       binds:
         - configs/db/db.py:/opt/db.py
       exec:
         - ip addr add 10.0.31.30/24 dev eth1
         - ip addr add 10.0.32.30/24 dev eth2
-        - ip link set eth0 down
         - sh -c 'nohup python3 /opt/db.py >/dev/null 2>&1 &'
   # listed from the client outward (diagram layout); containerlab defaults veths to 9500
   links:
