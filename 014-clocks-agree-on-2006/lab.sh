@@ -10,7 +10,7 @@ HINTS=(
   'On mme, chronyc sources: which servers is it using, and which one has it marked x (outvoted)?'
   'On syd3, chronyc sources: is its stratum 2 server, mel2, answering? Who else does it listen to?'
   'On mel3, chronyc tracking: what is its reference, and what date does it give?'
-  'Give mel3 the national reference instead of its GPS card: chronyc add server nmi iburst minpoll 0 maxpoll 1.'
+  'mel3 trusts its own GPS card above everything. What could it trust instead? There is a national time reference in this network.'
 )
 
 match() {
@@ -45,12 +45,12 @@ ready() {
 healthy() {
   out=$(timeout 20 docker exec clab-clocks-agree-on-2006-mme sh -c 'chronyc tracking' 2>&1) || { why='mme'"'"'s clock says 2026'; return 1; }
   match "$out" 'Ref time \(UTC\)\s*: .* 2026' || { why='mme'"'"'s clock says 2026'; return 1; }
-  out=$(timeout 20 docker exec clab-clocks-agree-on-2006-mel3 sh -c 'chronyc tracking' 2>&1) || { why='mel3 serves 2026'; return 1; }
-  match "$out" 'Ref time \(UTC\)\s*: .* 2026' || { why='mel3 serves 2026'; return 1; }
-  out=$(timeout 20 docker exec clab-clocks-agree-on-2006-syd3 sh -c 'chronyc sources' 2>&1) || { why='syd3 hears mel2 again'; return 1; }
-  match "$out" 'mel2\s+2\s+\d+\s+377' || { why='syd3 hears mel2 again'; return 1; }
-  out=$(timeout 20 docker exec clab-clocks-agree-on-2006-perth3 sh -c 'chronyc sources' 2>&1) || { why='perth3 follows a stratum 2 server'; return 1; }
-  match "$out" '\^\* (syd2|mel2)' || { why='perth3 follows a stratum 2 server'; return 1; }
+  out=$(timeout 20 docker exec clab-clocks-agree-on-2006-mel3 sh -c 'chronyc tracking' 2>&1) || { why='the whole time network agrees on the right date'; return 1; }
+  match "$out" 'Ref time \(UTC\)\s*: .* 2026' || { why='the whole time network agrees on the right date'; return 1; }
+  out=$(timeout 20 docker exec clab-clocks-agree-on-2006-syd3 sh -c 'chronyc sources' 2>&1) || { why='every server reaches its usual sources'; return 1; }
+  match "$out" 'mel2\s+2\s+\d+\s+377' || { why='every server reaches its usual sources'; return 1; }
+  out=$(timeout 20 docker exec clab-clocks-agree-on-2006-perth3 sh -c 'chronyc sources' 2>&1) || { why='every server follows its usual sources'; return 1; }
+  match "$out" '\^\* (syd2|mel2)' || { why='every server follows its usual sources'; return 1; }
 }
 
 # the fault: packetlab's inject steps for this incident (incidents/), or scripts/break.sh

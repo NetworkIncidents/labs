@@ -1,4 +1,4 @@
-# Two devices, one IP: a Network Incidents lab. Start it with ./lab.sh up (see README.md).
+# A new printer on the home network: a Network Incidents lab. Start it with ./lab.sh up (see README.md).
 name: dup-ip
 topology:
   nodes:

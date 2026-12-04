@@ -8,11 +8,11 @@ inject:
 - node: coredns
   action: stop
 check:
-- name: 'client: dig +short web.homelab.test'
+- name: the web server's name resolves
   node: client
   cmd: dig +short web.homelab.test
   expect: ^10\.0\.20\.80$
-- name: 'client: curl -sS -m 5 http://web.homelab.test'
+- name: the site loads by name
   node: client
   cmd: curl -sS -m 5 http://web.homelab.test
   expect: It works

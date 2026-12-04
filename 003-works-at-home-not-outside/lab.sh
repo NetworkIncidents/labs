@@ -38,8 +38,8 @@ ready() {
 }
 
 healthy() {
-  out=$(timeout 20 docker exec clab-port-forward-phone sh -c 'curl -s -m 3 http://203.0.113.10:8096' 2>&1) || { why='phone: curl -s -m 3 http://203.0.113.10:8096'; return 1; }
-  match "$out" 'It works' || { why='phone: curl -s -m 3 http://203.0.113.10:8096'; return 1; }
+  out=$(timeout 20 docker exec clab-port-forward-phone sh -c 'curl -s -m 3 http://203.0.113.10:8096' 2>&1) || { why='the media server loads from outside'; return 1; }
+  match "$out" 'It works' || { why='the media server loads from outside'; return 1; }
 }
 
 # the fault: packetlab's inject steps for this incident (incidents/), or scripts/break.sh

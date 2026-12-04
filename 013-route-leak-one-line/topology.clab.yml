@@ -1,4 +1,4 @@
-# One line out, routes leak: a Network Incidents lab. Start it with ./lab.sh up (see README.md).
+# After an automated policy change: a Network Incidents lab. Start it with ./lab.sh up (see README.md).
 name: route-leak
 topology:
   kinds:

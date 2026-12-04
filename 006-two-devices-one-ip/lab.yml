@@ -1,7 +1,7 @@
 # packetlab reads this file and incidents/; ./lab.sh uses the same checks.
-title: Two devices, one IP
+title: A new printer on the home network
 description: 'A homelab on one switch: a PC, a NAS that serves the family photos, and a new printer. Each device
-  is its own container. Someone set the printer up by hand, and now two devices answer for the same address.'
+  is its own container. Someone set the printer up by hand.'
 note: 'From Network Incidents episode 006. Video: https://youtu.be/OA4BazNJ3xQ. Your changes last until the lab
   is redeployed.'
 objectives:

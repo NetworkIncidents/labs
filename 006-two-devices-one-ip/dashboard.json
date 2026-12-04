@@ -1,6 +1,6 @@
 {
   "lab": "dup-ip",
-  "title": "Two devices, one IP",
+  "title": "A new printer on the home network",
   "ends": [
     [
       "pc",
@@ -29,7 +29,7 @@
       "expect": "NAS: family photos"
     },
     {
-      "name": "only the NAS uses 10.0.10.30",
+      "name": "the photos page stays the NAS's",
       "node": "printer",
       "cmd": "ip -br addr show eth1",
       "expect_not": "10\\.0\\.10\\.30/"

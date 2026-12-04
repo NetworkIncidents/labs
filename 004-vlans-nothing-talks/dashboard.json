@@ -29,7 +29,7 @@
   ],
   "checks": [
     {
-      "name": "pc: curl -s -m 3 http://10.0.20.80",
+      "name": "the pc reaches the media server",
       "node": "pc",
       "cmd": "curl -s -m 3 http://10.0.20.80",
       "expect": "It works"

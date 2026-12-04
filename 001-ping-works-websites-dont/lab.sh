@@ -41,10 +41,10 @@ ready() {
 }
 
 healthy() {
-  out=$(timeout 20 docker exec clab-dns-down-client sh -c 'dig +short web.homelab.test' 2>&1) || { why='client: dig +short web.homelab.test'; return 1; }
-  match "$out" '^10\.0\.20\.80$' || { why='client: dig +short web.homelab.test'; return 1; }
-  out=$(timeout 20 docker exec clab-dns-down-client sh -c 'curl -sS -m 5 http://web.homelab.test' 2>&1) || { why='client: curl -sS -m 5 http://web.homelab.test'; return 1; }
-  match "$out" 'It works' || { why='client: curl -sS -m 5 http://web.homelab.test'; return 1; }
+  out=$(timeout 20 docker exec clab-dns-down-client sh -c 'dig +short web.homelab.test' 2>&1) || { why='the web server'"'"'s name resolves'; return 1; }
+  match "$out" '^10\.0\.20\.80$' || { why='the web server'"'"'s name resolves'; return 1; }
+  out=$(timeout 20 docker exec clab-dns-down-client sh -c 'curl -sS -m 5 http://web.homelab.test' 2>&1) || { why='the site loads by name'; return 1; }
+  match "$out" 'It works' || { why='the site loads by name'; return 1; }
 }
 
 # the fault: packetlab's inject steps for this incident (incidents/), or scripts/break.sh

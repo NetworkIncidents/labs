@@ -39,8 +39,8 @@ ready() {
 }
 
 healthy() {
-  out=$(timeout 20 docker exec clab-vlan-trunk-pc sh -c 'curl -s -m 3 http://10.0.20.80' 2>&1) || { why='pc: curl -s -m 3 http://10.0.20.80'; return 1; }
-  match "$out" 'It works' || { why='pc: curl -s -m 3 http://10.0.20.80'; return 1; }
+  out=$(timeout 20 docker exec clab-vlan-trunk-pc sh -c 'curl -s -m 3 http://10.0.20.80' 2>&1) || { why='the pc reaches the media server'; return 1; }
+  match "$out" 'It works' || { why='the pc reaches the media server'; return 1; }
 }
 
 # the fault: packetlab's inject steps for this incident (incidents/), or scripts/break.sh

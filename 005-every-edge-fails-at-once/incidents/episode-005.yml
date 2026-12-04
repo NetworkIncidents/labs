@@ -41,7 +41,7 @@ check:
   node: client
   cmd: curl -s -m 3 http://10.0.20.13
   expect: It works
-- name: the generator can't push an oversized file to every edge again
+- name: one bad file can't take every edge down again
   node: gen
   cmd: '! (ps -o args | grep ''[f]eaturegen run'' | grep -qv -- --max-features)'
 hints:

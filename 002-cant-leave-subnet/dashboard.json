@@ -41,7 +41,7 @@
       "expect": "It works"
     },
     {
-      "name": "the nas's default route goes via the router (10.0.10.1)",
+      "name": "the nas reaches every other network",
       "node": "nas",
       "cmd": "ip route show default",
       "expect": "via 10\\.0\\.10\\.1 "

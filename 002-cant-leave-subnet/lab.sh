@@ -44,8 +44,8 @@ healthy() {
   match "$out" ' 0% packet loss' || { why='the nas reaches the web server'; return 1; }
   out=$(timeout 20 docker exec clab-wrong-gateway-nas sh -c 'curl -s -m 5 http://10.0.20.80' 2>&1) || { why='the web page loads on the nas'; return 1; }
   match "$out" 'It works' || { why='the web page loads on the nas'; return 1; }
-  out=$(timeout 20 docker exec clab-wrong-gateway-nas sh -c 'ip route show default' 2>&1) || { why='the nas'"'"'s default route goes via the router (10.0.10.1)'; return 1; }
-  match "$out" 'via 10\.0\.10\.1 ' || { why='the nas'"'"'s default route goes via the router (10.0.10.1)'; return 1; }
+  out=$(timeout 20 docker exec clab-wrong-gateway-nas sh -c 'ip route show default' 2>&1) || { why='the nas reaches every other network'; return 1; }
+  match "$out" 'via 10\.0\.10\.1 ' || { why='the nas reaches every other network'; return 1; }
 }
 
 # the fault: packetlab's inject steps for this incident (incidents/), or scripts/break.sh

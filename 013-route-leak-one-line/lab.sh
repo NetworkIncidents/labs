@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One line out, routes leak - a Network Incidents lab (https://networkincidents.ca)
+# After an automated policy change - a Network Incidents lab (https://networkincidents.ca)
 # Usage: ./lab.sh up | break | check | hint | fix | test | down | dashboard
 # containerlab needs root unless your user can run it without sudo (containerlab's setup script sets that up).
 set -euo pipefail
@@ -43,12 +43,12 @@ ready() {
 }
 
 healthy() {
-  out=$(timeout 20 docker exec clab-route-leak-transit sh -c 'vtysh -c "show ip bgp 198.51.100.0/24"' 2>&1) || { why='transit: vtysh -c "show ip bgp 198.51.100.0/24"'; return 1; }
-  match "$out" 'Paths: \(1 available' || { why='transit: vtysh -c "show ip bgp 198.51.100.0/24"'; return 1; }
-  out=$(timeout 20 docker exec clab-route-leak-transit sh -c 'vtysh -c "show ip bgp 192.0.2.128/25"' 2>&1) || { why='transit: vtysh -c "show ip bgp 192.0.2.128/25"'; return 1; }
-  match "$out" 64500 || { why='transit: vtysh -c "show ip bgp 192.0.2.128/25"'; return 1; }
-  out=$(timeout 20 docker exec clab-route-leak-user sh -c 'ping -c 1 -W 1 198.51.100.10' 2>&1) || { why='user: ping -c 1 -W 1 198.51.100.10'; return 1; }
-  match "$out" ' 0% packet loss' || { why='user: ping -c 1 -W 1 198.51.100.10'; return 1; }
+  out=$(timeout 20 docker exec clab-route-leak-transit sh -c 'vtysh -c "show ip bgp 198.51.100.0/24"' 2>&1) || { why='traffic to peer'"'"'s network takes its usual path'; return 1; }
+  match "$out" 'Paths: \(1 available' || { why='traffic to peer'"'"'s network takes its usual path'; return 1; }
+  out=$(timeout 20 docker exec clab-route-leak-transit sh -c 'vtysh -c "show ip bgp 192.0.2.128/25"' 2>&1) || { why='our own networks are still reachable'; return 1; }
+  match "$out" 64500 || { why='our own networks are still reachable'; return 1; }
+  out=$(timeout 20 docker exec clab-route-leak-user sh -c 'ping -c 1 -W 1 198.51.100.10' 2>&1) || { why='user reaches peer'"'"'s network'; return 1; }
+  match "$out" ' 0% packet loss' || { why='user reaches peer'"'"'s network'; return 1; }
 }
 
 # the fault: packetlab's inject steps for this incident (incidents/), or scripts/break.sh

@@ -11,7 +11,7 @@ inject:
 - node: router
   cmd: ip neigh flush dev eth2
 check:
-- name: 'phone: curl -s -m 3 http://203.0.113.10:8096'
+- name: the media server loads from outside
   node: phone
   cmd: curl -s -m 3 http://203.0.113.10:8096
   expect: It works

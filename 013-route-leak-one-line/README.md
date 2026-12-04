@@ -1,4 +1,4 @@
-# 013 · One line out, routes leak
+# 013 · After an automated policy change
 
 Our network (edge and core, AS64500) sends its provider, transit (AS64502), only what the export policy TO-TRANSIT allows. peer (AS64501) is a network we exchange routes with; user is one of transit's customers. Every router runs FRR.
 

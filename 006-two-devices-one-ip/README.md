@@ -1,6 +1,6 @@
-# 006 · Two devices, one IP
+# 006 · A new printer on the home network
 
-A homelab on one switch: a PC, a NAS that serves the family photos, and a new printer. Each device is its own container. Someone set the printer up by hand, and now two devices answer for the same address.
+A homelab on one switch: a PC, a NAS that serves the family photos, and a new printer. Each device is its own container. Someone set the printer up by hand.
 
 - Video: https://youtu.be/OA4BazNJ3xQ
 

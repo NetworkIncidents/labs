@@ -48,7 +48,7 @@ healthy() {
   match "$out" 'It works' || { why='edge2 serves the page'; return 1; }
   out=$(timeout 20 docker exec clab-feature-limit-client sh -c 'curl -s -m 3 http://10.0.20.13' 2>&1) || { why='edge3 serves the page'; return 1; }
   match "$out" 'It works' || { why='edge3 serves the page'; return 1; }
-  out=$(timeout 20 docker exec clab-feature-limit-gen sh -c '! (ps -o args | grep '"'"'[f]eaturegen run'"'"' | grep -qv -- --max-features)' 2>&1) || { why='the generator can'"'"'t push an oversized file to every edge again'; return 1; }
+  out=$(timeout 20 docker exec clab-feature-limit-gen sh -c '! (ps -o args | grep '"'"'[f]eaturegen run'"'"' | grep -qv -- --max-features)' 2>&1) || { why='one bad file can'"'"'t take every edge down again'; return 1; }
 }
 
 # the fault: packetlab's inject steps for this incident (incidents/), or scripts/break.sh

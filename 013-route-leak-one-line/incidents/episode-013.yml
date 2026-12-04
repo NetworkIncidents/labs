@@ -12,15 +12,15 @@ inject:
     > /var/log/policy-push.log && vtysh -c ''conf t'' -c ''route-map TO-TRANSIT permit 20'' -c ''no match ip address
     prefix-list SITE-B'' -c ''end'' >/dev/null'
 check:
-- name: 'transit: vtysh -c "show ip bgp 198.51.100.0/24"'
+- name: traffic to peer's network takes its usual path
   node: transit
   cmd: vtysh -c "show ip bgp 198.51.100.0/24"
   expect: 'Paths: \(1 available'
-- name: 'transit: vtysh -c "show ip bgp 192.0.2.128/25"'
+- name: our own networks are still reachable
   node: transit
   cmd: vtysh -c "show ip bgp 192.0.2.128/25"
   expect: '64500'
-- name: 'user: ping -c 1 -W 1 198.51.100.10'
+- name: user reaches peer's network
   node: user
   cmd: ping -c 1 -W 1 198.51.100.10
   expect: ' 0% packet loss'

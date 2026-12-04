@@ -47,8 +47,8 @@ healthy() {
   match "$out" '1 received' || { why='the printer reaches the NAS'; return 1; }
   out=$(timeout 20 docker exec clab-wrong-mask-tv sh -c 'ping -c1 -W1 10.0.10.60' 2>&1) || { why='the TV reaches the NAS'; return 1; }
   match "$out" '1 received' || { why='the TV reaches the NAS'; return 1; }
-  out=$(timeout 20 docker exec clab-wrong-mask-nas sh -c 'ip -br addr show eth1' 2>&1) || { why='the NAS uses the same /24 mask as everyone else'; return 1; }
-  match "$out" '10\.0\.10\.60/24' || { why='the NAS uses the same /24 mask as everyone else'; return 1; }
+  out=$(timeout 20 docker exec clab-wrong-mask-nas sh -c 'ip -br addr show eth1' 2>&1) || { why='the NAS answers every device on the network'; return 1; }
+  match "$out" '10\.0\.10\.60/24' || { why='the NAS answers every device on the network'; return 1; }
 }
 
 # the fault: packetlab's inject steps for this incident (incidents/), or scripts/break.sh

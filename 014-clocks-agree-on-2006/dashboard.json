@@ -53,19 +53,19 @@
       "expect": "Ref time \\(UTC\\)\\s*: .* 2026"
     },
     {
-      "name": "mel3 serves 2026",
+      "name": "the whole time network agrees on the right date",
       "node": "mel3",
       "cmd": "chronyc tracking",
       "expect": "Ref time \\(UTC\\)\\s*: .* 2026"
     },
     {
-      "name": "syd3 hears mel2 again",
+      "name": "every server reaches its usual sources",
       "node": "syd3",
       "cmd": "chronyc sources",
       "expect": "mel2\\s+2\\s+\\d+\\s+377"
     },
     {
-      "name": "perth3 follows a stratum 2 server",
+      "name": "every server follows its usual sources",
       "node": "perth3",
       "cmd": "chronyc sources",
       "expect": "\\^\\* (syd2|mel2)"
