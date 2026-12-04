@@ -10,6 +10,9 @@ inject:
   cmd: ip link set eth1 down
 - node: mel3
   cmd: chronyc manual on >/dev/null && chronyc settime "Nov 22, 2006 $(date -u +%H:%M:%S)" >/dev/null
+- node: mme
+  timeout: 90
+  cmd: 'until chronyc tracking | grep -qE "Ref time \(UTC\) *: .* 2006"; do sleep 1; done'
 check:
 - name: mme's clock says 2026
   node: mme

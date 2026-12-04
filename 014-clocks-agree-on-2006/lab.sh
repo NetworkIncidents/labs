@@ -57,6 +57,7 @@ healthy() {
 do_break() {
   step mel2 20 'ip link set eth1 down'
   step mel3 20 'chronyc manual on >/dev/null && chronyc settime "Nov 22, 2006 $(date -u +%H:%M:%S)" >/dev/null'
+  step mme 90 'until chronyc tracking | grep -qE "Ref time \(UTC\) *: .* 2006"; do sleep 1; done'
 }
 
 wait_ready() {

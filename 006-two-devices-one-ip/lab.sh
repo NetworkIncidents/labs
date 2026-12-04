@@ -41,8 +41,8 @@ ready() {
 healthy() {
   out=$(timeout 20 docker exec clab-dup-ip-pc sh -c 'curl -s -m 3 http://10.0.10.30' 2>&1) || { why='the photos page comes from the NAS'; return 1; }
   match "$out" 'NAS: family photos' || { why='the photos page comes from the NAS'; return 1; }
-  out=$(timeout 20 docker exec clab-dup-ip-printer sh -c 'ip -br addr show eth1' 2>&1) || { why='the photos page stays the NAS'"'"'s'; return 1; }
-  ! match "$out" '10\.0\.10\.30/' || { why='the photos page stays the NAS'"'"'s'; return 1; }
+  out=$(timeout 20 docker exec clab-dup-ip-printer sh -c 'ip -br addr show eth1' 2>&1) || { why='the photos page stays the NAS'"'"'s even when the pc asks again'; return 1; }
+  ! match "$out" '10\.0\.10\.30/' || { why='the photos page stays the NAS'"'"'s even when the pc asks again'; return 1; }
 }
 
 # the fault: packetlab's inject steps for this incident (incidents/), or scripts/break.sh
