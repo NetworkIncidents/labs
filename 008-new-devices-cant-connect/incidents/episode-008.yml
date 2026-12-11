@@ -1,0 +1,63 @@
+# The fault from episode 008, as a packetlab incident (./lab.sh break runs the same inject steps).
+title: The new laptop can't connect
+difficulty: 2
+summary: The phone and the TV are fine. The laptop never gets an address.
+ticket: TICKET · the new laptop can't get online. It shows a 169.254 address and can't reach anything, even the
+  router. The phone and the TV work fine. Friends visited at the weekend and joined the Wi-Fi; they've gone home
+  now. Get the laptop online, and make sure the next new device can join too.
+inject:
+- node: router
+  cmd: pkill udhcpd; rm -f /var/lib/udhcpd/udhcpd.leases /root/udhcpd.log; mkdir -p /var/lib/udhcpd; touch /var/lib/udhcpd/udhcpd.leases;
+    cp /lab/udhcpd.conf /etc/udhcpd.conf; true
+- node: phone
+  cmd: pkill udhcpc; pkill zcip; ip -4 addr flush dev eth1; ip route flush dev eth1; true
+- node: tv
+  cmd: pkill udhcpc; pkill zcip; ip -4 addr flush dev eth1; ip route flush dev eth1; true
+- node: laptop
+  cmd: pkill udhcpc; pkill zcip; ip -4 addr flush dev eth1; ip route flush dev eth1; true
+- node: router
+  cmd: setsid udhcpd -f /etc/udhcpd.conf > /root/udhcpd.log 2>&1 < /dev/null &
+- node: phone
+  cmd: udhcpc -i eth1 -q -n -x hostname:phone
+  timeout: 30
+- node: tv
+  cmd: udhcpc -i eth1 -q -n -x hostname:tv
+  timeout: 30
+- node: sw
+  timeout: 90
+  cmd: i=0; for g in guest-phone guest-tablet guest-laptop guest-watch; do i=$((i+1)); ip link del g$i 2>/dev/null;
+    ip link add g$i type veth peer name g${i}p && ip link set g$i address 02:00:00:00:10:5$i && ip link set g${i}p
+    master br0 && ip link set g${i}p up && ip link set g$i up && udhcpc -i g$i -q -n -t 5 -s /bin/true -x hostname:$g;
+    ip link del g$i; done; true
+- node: laptop
+  timeout: 45
+  cmd: udhcpc -i eth1 -n -t 3 -T 2 -x hostname:laptop; true
+check:
+- name: the laptop has a 10.0.10 address
+  node: laptop
+  cmd: ip -br addr show eth1
+  expect: 10\.0\.10\.\d+/24
+- name: the laptop reaches the router
+  node: laptop
+  cmd: ping -c 2 -W 1 10.0.10.1
+  expect: ' 0% packet loss'
+- name: the phone reaches the router
+  node: phone
+  cmd: ping -c 2 -W 1 10.0.10.1
+  expect: ' 0% packet loss'
+- name: the router leased the laptop its address
+  node: router
+  cmd: dumpleases
+  expect: \blaptop\b
+hints:
+- 'On the laptop, ip -br addr show eth1. Where does a 169.254.x.x address come from: did anyone give it to the laptop?'
+- 'Ask for an address by hand on the laptop: udhcpc -i eth1 -n -t 3 -T 2. Does anything answer?'
+- The router is the DHCP server. Read its log (tail /root/udhcpd.log), its lease list (dumpleases) and its settings
+  (/etc/udhcpd.conf). How many addresses can it hand out, and who holds them right now?
+explain: 'The router''s DHCP pool has only six addresses (10.0.10.100 to .105) and hands them out for a week. The
+  phone and the TV hold two; the four guests'' devices took the other four and, although they left, their week-long
+  leases still hold those addresses. So when the laptop asks, the router has nothing to offer: its log says "no
+  free IP addresses", and the laptop gives itself a 169.254 address, which only works with other 169.254 devices.
+  Fix: on the router, in /etc/udhcpd.conf, make the pool bigger (`end 10.0.10.199`) and the leases shorter (`opt
+  lease 86400`), restart the server (`pkill udhcpd; udhcpd /etc/udhcpd.conf`), then on the laptop ask again (`udhcpc
+  -i eth1 -n`). Lesson: a small pool with long leases runs out when visitors come and go.'

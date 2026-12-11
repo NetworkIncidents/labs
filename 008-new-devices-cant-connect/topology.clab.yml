@@ -1,0 +1,70 @@
+# New devices can't connect: a Network Incidents lab. Start it with ./lab.sh up (see README.md).
+name: new-devices-cant-connect
+topology:
+  nodes:
+    laptop:
+      kind: linux
+      labels: {opt.x: 120, opt.y: 280, opt.role: host, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
+      sysctls: {net.ipv6.conf.all.disable_ipv6: 1, net.ipv6.conf.default.disable_ipv6: 1}
+      image: nicolaka/netshoot:v0.16
+      binds: [configs/clients:/etc/udhcpc, configs/clients/udhcpc.script:/usr/share/udhcpc/default.script]
+      exec:
+        - ip link set eth1 address 02:00:00:00:10:30
+        - udhcpc -i eth1 -b -x hostname:laptop
+    sw:
+      kind: linux
+      labels: {opt.x: 450, opt.y: 280, opt.role: switch, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
+      image: nicolaka/netshoot:v0.16
+      exec:
+        - ip link add br0 type bridge
+        - sh -c 'for p in eth1 eth2 eth3 eth4; do ip link set $p master br0; done'
+        - ip link set br0 up
+    router:
+      kind: linux
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
+      sysctls: {net.ipv6.conf.all.disable_ipv6: 1, net.ipv6.conf.default.disable_ipv6: 1}
+      image: nicolaka/netshoot:v0.16
+      labels: {role: router, opt.x: 780, opt.y: 224, opt.role: router, opt.console: bash}
+      binds: [configs/router/udhcpd.conf:/lab/udhcpd.conf]
+      exec:
+        - ip link set eth1 address 02:00:00:00:10:01
+        - ip addr add 10.0.10.1/24 dev eth1
+        - sh -c 'mkdir -p /var/lib/udhcpd && touch /var/lib/udhcpd/udhcpd.leases && cp /lab/udhcpd.conf /etc/udhcpd.conf'
+        - sh -c 'setsid udhcpd -f /etc/udhcpd.conf > /root/udhcpd.log 2>&1 < /dev/null &'
+    phone:
+      kind: linux
+      labels: {opt.x: 780, opt.y: 280, opt.role: host, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
+      sysctls: {net.ipv6.conf.all.disable_ipv6: 1, net.ipv6.conf.default.disable_ipv6: 1}
+      image: nicolaka/netshoot:v0.16
+      binds: [configs/clients:/etc/udhcpc, configs/clients/udhcpc.script:/usr/share/udhcpc/default.script]
+      exec:
+        - ip link set eth1 address 02:00:00:00:10:10
+        - udhcpc -i eth1 -b -x hostname:phone
+    tv:
+      kind: linux
+      labels: {opt.x: 780, opt.y: 336, opt.role: host, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
+      sysctls: {net.ipv6.conf.all.disable_ipv6: 1, net.ipv6.conf.default.disable_ipv6: 1}
+      image: nicolaka/netshoot:v0.16
+      binds: [configs/clients:/etc/udhcpc, configs/clients/udhcpc.script:/usr/share/udhcpc/default.script]
+      exec:
+        - ip link set eth1 address 02:00:00:00:10:20
+        - udhcpc -i eth1 -b -x hostname:tv
+  links:
+    - {endpoints: ["laptop:eth1", "sw:eth1"], mtu: 1500}
+    - {endpoints: ["sw:eth2", "router:eth1"], mtu: 1500}
+    - {endpoints: ["sw:eth3", "phone:eth1"], mtu: 1500}
+    - {endpoints: ["sw:eth4", "tv:eth1"], mtu: 1500}

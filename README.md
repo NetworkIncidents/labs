@@ -14,6 +14,7 @@ Install Docker and containerlab first: https://networkincidents.ca/run-the-labs/
 | [005 · Every edge fails at once](005-every-edge-fails-at-once/) | https://youtu.be/CWrIl4Byc5k |
 | [006 · A new printer on the home network](006-two-devices-one-ip/) | https://youtu.be/OA4BazNJ3xQ |
 | [007 · Some devices reach the NAS, some can't](007-some-devices-reach-it/) | https://youtu.be/GHnEIYSB8rs |
+| [008 · New devices can't connect](008-new-devices-cant-connect/) | https://youtu.be/3qHZXKZ8h3k |
 | [009 · OSPF stuck in Exchange](009-ospf-exstart/) | https://youtu.be/QgCYu0Gz1CQ |
 | [012 · A name that resolves to nothing](012-name-resolves-to-nothing/) | https://youtu.be/9TRUjkbSCUc |
 | [013 · After an automated policy change](013-route-leak-one-line/) | https://youtu.be/31cBmA9SZQI |

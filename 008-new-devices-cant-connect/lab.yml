@@ -1,0 +1,23 @@
+# packetlab reads this file and incidents/; ./lab.sh uses the same checks.
+title: New devices can't connect
+description: 'A home network on one switch. The router (10.0.10.1) is also the DHCP server: it hands out addresses
+  to the phone, the TV and the laptop when they join.'
+note: 'From Network Incidents episode 008. Video: https://youtu.be/3qHZXKZ8h3k. Your changes last until the lab
+  is redeployed.'
+objectives:
+- 'On the phone, the TV and the laptop, `ip -br addr show eth1`: which address did each one get?'
+- 'On the router, `dumpleases`: who holds which address, and for how long?'
+- 'On the router, `cat /etc/udhcpd.conf`: where does the pool start and end, and how long is a lease?'
+- 'Capture the router''s cable, then on the phone `udhcpc -i eth1 -q -n`: find the four DHCP packets (Discover,
+  Offer, Request, ACK).'
+network_plus:
+- 5.1 Troubleshooting methodology
+- 5.3 Address pool exhaustion
+- '3.4 Dynamic addressing: DHCP scope, lease time'
+- '1.7 Public vs. private: Automatic Private IP Addressing (APIPA)'
+- '5.5 Command-line tools: ip, ping'
+ready:
+- name: 'router: ip -br addr show eth1'
+  node: router
+  cmd: ip -br addr show eth1
+  expect: 10\.0\.10\.1/24
