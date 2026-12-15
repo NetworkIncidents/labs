@@ -61,7 +61,7 @@ pc       curl -s http://10.0.20.40
 
 ## CompTIA Network+
 
-N10-009 exam objectives this lab practises:
+N10-009 exam objectives this lab practices:
 
 - 1.4 Traffic types: ICMP
 - 1.2 Functions: time to live (TTL)

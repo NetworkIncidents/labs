@@ -67,7 +67,7 @@ h1       ping -c 3 10.0.2.10
 
 ## CompTIA Network+
 
-N10-009 exam objectives this lab practises:
+N10-009 exam objectives this lab practices:
 
 - 2.1 Dynamic routing: OSPF
 - 2.2 Maximum transmission unit (MTU)

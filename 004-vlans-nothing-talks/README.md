@@ -67,7 +67,7 @@ pc       curl -m 5 http://10.0.20.80
 
 ## CompTIA Network+
 
-N10-009 exam objectives this lab practises:
+N10-009 exam objectives this lab practices:
 
 - 2.2 VLANs and 802.1Q tagging
 - 5.3 Switching issues: incorrect VLAN assignment

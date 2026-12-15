@@ -61,7 +61,7 @@ router   ip route
 
 ## CompTIA Network+
 
-N10-009 exam objectives this lab practises:
+N10-009 exam objectives this lab practices:
 
 - 5.3 Route selection: routing table, default routes
 - 5.5 Command-line tools: ip

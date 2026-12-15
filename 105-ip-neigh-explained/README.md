@@ -62,7 +62,7 @@ pc       ip neigh
 
 ## CompTIA Network+
 
-N10-009 exam objectives this lab practises:
+N10-009 exam objectives this lab practices:
 
 - 5.5 Command-line tools: ip neigh (the arp table)
 

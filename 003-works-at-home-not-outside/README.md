@@ -67,7 +67,7 @@ router   ip neigh
 
 ## CompTIA Network+
 
-N10-009 exam objectives this lab practises:
+N10-009 exam objectives this lab practices:
 
 - 2.1 Address translation: NAT
 - 3.4 Dynamic addressing: DHCP reservations

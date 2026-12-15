@@ -74,7 +74,7 @@ router   dumpleases
 
 ## CompTIA Network+
 
-N10-009 exam objectives this lab practises:
+N10-009 exam objectives this lab practices:
 
 - 5.1 Troubleshooting methodology
 - 5.3 Address pool exhaustion

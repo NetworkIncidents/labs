@@ -85,7 +85,7 @@ user     ping -c 3 -W 1 198.51.100.10
 
 ## CompTIA Network+
 
-N10-009 exam objectives this lab practises:
+N10-009 exam objectives this lab practices:
 
 - 2.1 Dynamic routing: BGP
 - 2.1 Route selection

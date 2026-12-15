@@ -1,0 +1,43 @@
+# The TCP handshake, captured: a Network Incidents lab. Start it with ./lab.sh up (see README.md).
+name: tcp-handshake
+topology:
+  nodes:
+    laptop:
+      kind: linux
+      labels: {opt.x: 120, opt.y: 280, opt.role: host, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
+      sysctls: {net.ipv6.conf.all.disable_ipv6: 1, net.ipv6.conf.default.disable_ipv6: 1, net.ipv4.tcp_timestamps: 0, net.ipv4.tcp_sack: 0, net.ipv4.tcp_window_scaling: 0}
+      image: nicolaka/netshoot:v0.16
+      exec:
+        - ip link set eth1 address 02:00:00:00:10:30
+        - ip addr add 10.0.10.30/24 dev eth1
+    sw:
+      kind: linux
+      labels: {opt.x: 450, opt.y: 280, opt.role: switch, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
+      image: nicolaka/netshoot:v0.16
+      exec:
+        - ip link add br0 type bridge
+        - ip link set eth1 master br0
+        - ip link set eth2 master br0
+        - ip link set br0 up
+    server:
+      kind: linux
+      labels: {opt.x: 780, opt.y: 280, opt.role: host, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
+      sysctls: {net.ipv6.conf.all.disable_ipv6: 1, net.ipv6.conf.default.disable_ipv6: 1, net.ipv4.tcp_timestamps: 0, net.ipv4.tcp_sack: 0, net.ipv4.tcp_window_scaling: 0}
+      image: nicolaka/netshoot:v0.16
+      binds: [configs/server/services.py:/opt/services.py:ro]
+      exec:
+        - ip link set eth1 address 02:00:00:00:10:80
+        - ip addr add 10.0.10.80/24 dev eth1
+        - sh -c 'nohup python3 /opt/services.py >/dev/null 2>&1 &'
+  links:
+    - {endpoints: ["laptop:eth1", "sw:eth1"], mtu: 1500}
+    - {endpoints: ["sw:eth2", "server:eth1"], mtu: 1500}

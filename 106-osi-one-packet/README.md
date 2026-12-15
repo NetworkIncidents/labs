@@ -61,7 +61,7 @@ web      ss -ltnp
 
 ## CompTIA Network+
 
-N10-009 exam objectives this lab practises:
+N10-009 exam objectives this lab practices:
 
 - 1.1 OSI reference model: layers 1, 2, 3, 4 and 7
 - 1.4 Protocols and ports: HTTP (80)

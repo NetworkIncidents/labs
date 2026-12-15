@@ -68,7 +68,7 @@ nas      curl -m 5 http://10.0.20.80
 
 ## CompTIA Network+
 
-N10-009 exam objectives this lab practises:
+N10-009 exam objectives this lab practices:
 
 - 5.3 Incorrect default gateway
 - 5.3 Route selection: routing table, default routes

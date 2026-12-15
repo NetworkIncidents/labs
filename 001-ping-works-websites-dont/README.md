@@ -67,7 +67,7 @@ client   curl -m 5 http://web.homelab.test
 
 ## CompTIA Network+
 
-N10-009 exam objectives this lab practises:
+N10-009 exam objectives this lab practices:
 
 - 3.4 Name resolution: DNS
 - 5.1 Troubleshooting methodology

@@ -62,7 +62,7 @@ pc       ip route get 10.0.10.50
 
 ## CompTIA Network+
 
-N10-009 exam objectives this lab practises:
+N10-009 exam objectives this lab practices:
 
 - 1.7 IPv4 addressing: subnetting, CIDR
 - 5.5 Command-line tools: ip

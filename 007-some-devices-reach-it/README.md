@@ -69,7 +69,7 @@ tv       ping -c 2 10.0.10.60
 
 ## CompTIA Network+
 
-N10-009 exam objectives this lab practises:
+N10-009 exam objectives this lab practices:
 
 - 5.1 Troubleshooting methodology
 - 5.3 Incorrect subnet mask

@@ -1,0 +1,24 @@
+# packetlab reads this file and incidents/; ./lab.sh uses the same checks.
+title: The TCP handshake, captured
+description: A laptop (10.0.10.30) and a web server (10.0.10.80) on one switch, with readable MAC addresses. Start
+  a capture on the server (tcpdump -i eth1 -w /root/all.pcap host 10.0.10.30), fetch the page from the laptop (curl
+  -s http://10.0.10.80/), stop the capture and read it with tshark -r /root/all.pcap. Find the SYN, the SYN-ACK
+  and the ACK, then watch the Seq and Ack numbers count the bytes of the request and the page.
+note: 'From Network Incidents episode 109. Video: https://youtu.be/4B2khJ_2EU8. Your changes last until the lab
+  is redeployed.'
+objectives:
+- On laptop, `curl -s http://10.0.10.80/`
+- On server, `tshark -r all.pcap`
+network_plus:
+- '1.4 Transmission protocols: TCP'
+- '1.4 Protocols and ports: HTTP (80)'
+- 5.5 Protocol analyzer
+ready:
+- name: 'server: ss -ltn'
+  node: server
+  cmd: ss -ltn
+  expect: ':80 '
+- name: 'server: ss -lun'
+  node: server
+  cmd: ss -lun
+  expect: ':5000 '

@@ -69,7 +69,7 @@ mme      chronyc sources
 
 ## CompTIA Network+
 
-N10-009 exam objectives this lab practises:
+N10-009 exam objectives this lab practices:
 
 - 3.4 Time protocols: NTP
 - 3.1 Change management and configuration management

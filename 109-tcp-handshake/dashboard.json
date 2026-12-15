@@ -1,0 +1,33 @@
+{
+  "lab": "tcp-handshake",
+  "title": "The TCP handshake, captured",
+  "ends": [
+    [
+      "laptop",
+      "eth1",
+      "sw",
+      "eth1"
+    ],
+    [
+      "sw",
+      "eth2",
+      "server",
+      "eth1"
+    ]
+  ],
+  "checks": [
+    {
+      "name": "server: ss -ltn",
+      "node": "server",
+      "cmd": "ss -ltn",
+      "expect": ":80 "
+    },
+    {
+      "name": "server: ss -lun",
+      "node": "server",
+      "cmd": "ss -lun",
+      "expect": ":5000 "
+    }
+  ],
+  "pings": []
+}

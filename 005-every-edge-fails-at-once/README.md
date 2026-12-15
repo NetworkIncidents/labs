@@ -79,7 +79,7 @@ gen      tail -n 2 /var/log/featuregen.log
 
 ## CompTIA Network+
 
-N10-009 exam objectives this lab practises:
+N10-009 exam objectives this lab practices:
 
 - 5.1 Troubleshooting methodology
 - 3.1 Change management and configuration management
