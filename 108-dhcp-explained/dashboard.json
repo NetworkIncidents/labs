@@ -1,0 +1,47 @@
+{
+  "lab": "dhcp-explained",
+  "title": "DHCP, explained",
+  "ends": [
+    [
+      "laptop",
+      "eth1",
+      "sw",
+      "eth1"
+    ],
+    [
+      "sw",
+      "eth2",
+      "router",
+      "eth1"
+    ],
+    [
+      "sw",
+      "eth3",
+      "phone",
+      "eth1"
+    ],
+    [
+      "sw",
+      "eth4",
+      "tv",
+      "eth1"
+    ],
+    [
+      "sw",
+      "eth5",
+      "console",
+      "eth1"
+    ]
+  ],
+  "checks": [
+    {
+      "name": "router: ip -br addr show eth1",
+      "node": "router",
+      "cmd": "ip -br addr show eth1",
+      "expect": "10\\.0\\.10\\.1/24"
+    }
+  ],
+  "pings": [
+    "phone:10.0.10.100"
+  ]
+}

@@ -1,0 +1,23 @@
+# packetlab reads this file and incidents/; ./lab.sh uses the same checks.
+title: DHCP, explained
+description: 'A home network on one switch: the router (10.0.10.1) is the DHCP server, with a pool of three addresses
+  (10.0.10.100 to 10.0.10.102). The laptop, phone, TV and games console start with no address. Ask for one from
+  a device''s shell (udhcpc -i eth1 -q), see who has what on the router (dumpleases), and capture the four messages
+  with tcpdump on the router (tcpdump -i eth1 -w /root/dhcp.pcap udp port 67 or udp port 68, then tshark -r /root/dhcp.pcap).
+  Bring all four devices online and see what the fourth one gets once the pool is full.'
+note: 'From Network Incidents episode 108. Video: https://youtu.be/zGzZokjH_qM. Your changes last until the lab
+  is redeployed.'
+objectives:
+- On laptop, `ip -br addr show eth1`
+- On laptop, `ip route`
+- On laptop, `udhcpc -i eth1 -q -x hostname:laptop`
+- On router, `tshark -r dhcp.pcap`
+- On router, `tshark -r dhcp.pcap -Tfields -e eth.src -e eth.dst -e ip.src -e udp.srcport -e ip.dst -e udp.dstport`
+network_plus:
+- '3.4 Dynamic addressing: DHCP lease time, options'
+- 5.5 Protocol analyzer
+ready:
+- name: 'router: ip -br addr show eth1'
+  node: router
+  cmd: ip -br addr show eth1
+  expect: 10\.0\.10\.1/24

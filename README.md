@@ -27,6 +27,7 @@ Install Docker and containerlab first: https://networkincidents.ca/run-the-labs/
 | [105 · ip neigh, explained](105-ip-neigh-explained/) | https://youtu.be/VOgZlYDrgV4 |
 | [106 · The OSI model in one real packet](106-osi-one-packet/) | https://youtu.be/5Eoc3mwtf6Y |
 | [107 · Subnetting, explained](107-subnetting-explained/) | https://youtu.be/jlJwVhE4WSI |
+| [108 · DHCP, explained](108-dhcp-explained/) | https://youtu.be/zGzZokjH_qM |
 | [109 · The TCP handshake, captured](109-tcp-handshake/) | https://youtu.be/4B2khJ_2EU8 |
 
 Every lab is tested weekly by GitHub Actions (up, break, fix, down; explainer labs: up, down). Labs numbered

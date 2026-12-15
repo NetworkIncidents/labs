@@ -1,0 +1,14 @@
+#!/bin/sh
+# udhcpc's own script (Alpine's default.script), plus what Windows, macOS and phones do when no lease comes:
+# pick a 169.254.x.x address for themselves (busybox zcip). /etc/resolv.conf is docker's bind mount: write it in place.
+case "$1" in
+  deconfig) ip -4 addr flush dev "$interface" ;;
+  bound|renew)
+    ip -4 addr flush dev "$interface"
+    ip -4 addr add "$ip/$mask" ${broadcast:+broadcast $broadcast} dev "$interface"
+    for r in $router; do ip -4 route replace default via "$r" dev "$interface"; done
+    [ -n "$dns" ] && { for d in $dns; do echo "nameserver $d"; done > /etc/resolv.conf; } ;;
+  leasefail)
+    LOGGING=none zcip -fq "$interface" /etc/udhcpc/zcip.script ;;
+esac
+exit 0
