@@ -27,7 +27,7 @@ topology:
         - configs/transit/vtysh.conf:/etc/frr/vtysh.conf
     edge:
       kind: linux
-      labels: {opt.x: 560, opt.y: 240, opt.role: router}
+      labels: {opt.x: 560, opt.y: 180, opt.role: router}
       privileged: false            # packetlab baseline: no privileged containers
       network-mode: none           # no management network: the lab can't reach the LAN
       cap-add: [NET_ADMIN, NET_RAW, SYS_ADMIN]
@@ -39,7 +39,7 @@ topology:
     # accept only traffic for our own networks, as the post-mortem describes Cloudflare's filters
     edge-fw:
       kind: linux
-      labels: {opt.x: 560, opt.y: 330, opt.role: host, opt.console: bash}
+      labels: {opt.x: 560, opt.y: 270, opt.role: host, opt.console: bash}
       privileged: false            # packetlab baseline: no privileged containers
       cap-add: [NET_ADMIN, NET_RAW]
       image: nicolaka/netshoot:v0.16
@@ -59,7 +59,7 @@ topology:
         - configs/core/vtysh.conf:/etc/frr/vtysh.conf
     peer:
       kind: linux
-      labels: {opt.x: 560, opt.y: 320, opt.role: router}
+      labels: {opt.x: 560, opt.y: 380, opt.role: router}
       privileged: false            # packetlab baseline: no privileged containers
       network-mode: none           # no management network: the lab can't reach the LAN
       cap-add: [NET_ADMIN, NET_RAW, SYS_ADMIN]

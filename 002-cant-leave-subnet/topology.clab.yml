@@ -32,7 +32,7 @@ topology:
     # another device on the same LAN, set up correctly: the comparison
     pc:
       kind: linux
-      labels: {opt.x: 560, opt.y: 240, opt.role: host, opt.console: bash}
+      labels: {opt.x: 560, opt.y: 180, opt.role: host, opt.console: bash}
       privileged: false            # packetlab baseline: no privileged containers
       network-mode: none           # no management network: the lab can't reach the LAN
       cap-add: [NET_ADMIN, NET_RAW]
@@ -42,7 +42,7 @@ topology:
         - ip route replace default via 10.0.10.1 dev eth1
     r1:
       kind: linux
-      labels: {opt.x: 560, opt.y: 320, opt.role: router}
+      labels: {opt.x: 560, opt.y: 380, opt.role: router}
       privileged: false            # packetlab baseline: no privileged containers
       network-mode: none           # no management network: the lab can't reach the LAN
       cap-add: [NET_ADMIN, NET_RAW, SYS_ADMIN]

@@ -19,7 +19,7 @@ topology:
         - ip addr add 10.0.40.50/24 dev eth1
     syd3:
       kind: linux
-      labels: {opt.x: 780, opt.y: 140, opt.role: host}
+      labels: {opt.x: 780, opt.y: 90, opt.role: host}
       privileged: false            # packetlab baseline: no privileged containers
       network-mode: none           # no management network: the lab can't reach the LAN
       cap-add: [NET_ADMIN, NET_RAW]
@@ -34,7 +34,7 @@ topology:
         - ip addr add 10.0.40.31/24 dev eth1
     mel3:
       kind: linux
-      labels: {opt.x: 780, opt.y: 196, opt.role: host}
+      labels: {opt.x: 780, opt.y: 166, opt.role: host}
       privileged: false            # packetlab baseline: no privileged containers
       network-mode: none           # no management network: the lab can't reach the LAN
       cap-add: [NET_ADMIN, NET_RAW]
@@ -49,7 +49,7 @@ topology:
         - ip addr add 10.0.40.32/24 dev eth1
     perth3:
       kind: linux
-      labels: {opt.x: 780, opt.y: 252, opt.role: host}
+      labels: {opt.x: 780, opt.y: 242, opt.role: host}
       privileged: false            # packetlab baseline: no privileged containers
       network-mode: none           # no management network: the lab can't reach the LAN
       cap-add: [NET_ADMIN, NET_RAW]
@@ -64,7 +64,7 @@ topology:
         - ip addr add 10.0.40.33/24 dev eth1
     syd2:
       kind: linux
-      labels: {opt.x: 780, opt.y: 308, opt.role: host}
+      labels: {opt.x: 780, opt.y: 318, opt.role: host}
       privileged: false            # packetlab baseline: no privileged containers
       network-mode: none           # no management network: the lab can't reach the LAN
       cap-add: [NET_ADMIN, NET_RAW]
@@ -79,7 +79,7 @@ topology:
         - ip addr add 10.0.40.21/24 dev eth1
     mel2:
       kind: linux
-      labels: {opt.x: 780, opt.y: 364, opt.role: host}
+      labels: {opt.x: 780, opt.y: 394, opt.role: host}
       privileged: false            # packetlab baseline: no privileged containers
       network-mode: none           # no management network: the lab can't reach the LAN
       cap-add: [NET_ADMIN, NET_RAW]
@@ -94,7 +94,7 @@ topology:
         - ip addr add 10.0.40.22/24 dev eth1
     nmi:
       kind: linux
-      labels: {opt.x: 780, opt.y: 420, opt.role: host}
+      labels: {opt.x: 780, opt.y: 470, opt.role: host}
       privileged: false            # packetlab baseline: no privileged containers
       network-mode: none           # no management network: the lab can't reach the LAN
       cap-add: [NET_ADMIN, NET_RAW]

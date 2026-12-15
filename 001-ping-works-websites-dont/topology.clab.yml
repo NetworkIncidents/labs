@@ -29,7 +29,7 @@ topology:
     # the DNS "box": owns the address; the DNS service runs in the coredns node, which shares its network
     dns:
       kind: linux
-      labels: {opt.x: 780, opt.y: 240, opt.role: host, opt.console: bash}
+      labels: {opt.x: 780, opt.y: 180, opt.role: host, opt.console: bash}
       privileged: false            # packetlab baseline: no privileged containers
       network-mode: none           # no management network: the lab can't reach the LAN
       cap-add: [NET_ADMIN, NET_RAW]
@@ -39,7 +39,7 @@ topology:
         - ip route replace default via 10.0.20.1 dev eth1
     coredns:
       kind: linux
-      labels: {opt.x: 780, opt.y: 330, opt.role: host}
+      labels: {opt.x: 780, opt.y: 270, opt.role: host}
       privileged: false            # packetlab baseline: no privileged containers
       cap-add: [NET_ADMIN, NET_RAW]
       image: coredns/coredns:1.14.7   # no shell, so it can't configure its own interface
@@ -64,7 +64,7 @@ topology:
         # no route out to the real LAN from the switch either
     web:
       kind: linux
-      labels: {opt.x: 780, opt.y: 320, opt.role: host, opt.console: bash}
+      labels: {opt.x: 780, opt.y: 380, opt.role: host, opt.console: bash}
       privileged: false            # packetlab baseline: no privileged containers
       network-mode: none           # no management network: the lab can't reach the LAN
       cap-add: [NET_ADMIN, NET_RAW]

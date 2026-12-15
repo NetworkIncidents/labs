@@ -24,7 +24,7 @@ topology:
         - ip link set br0 up
     nas:
       kind: linux
-      labels: {opt.x: 780, opt.y: 224, opt.role: host, opt.console: bash}
+      labels: {opt.x: 780, opt.y: 140, opt.role: host, opt.console: bash}
       privileged: false            # packetlab baseline: no privileged containers
       network-mode: none           # no management network: the lab can't reach the LAN
       cap-add: [NET_ADMIN, NET_RAW]
@@ -42,7 +42,7 @@ topology:
         - ip addr add 10.0.10.140/24 dev eth1
     tv:
       kind: linux
-      labels: {opt.x: 780, opt.y: 336, opt.role: host, opt.console: bash}
+      labels: {opt.x: 780, opt.y: 420, opt.role: host, opt.console: bash}
       privileged: false            # packetlab baseline: no privileged containers
       network-mode: none           # no management network: the lab can't reach the LAN
       cap-add: [NET_ADMIN, NET_RAW]

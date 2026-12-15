@@ -34,7 +34,7 @@ topology:
     # the media server on the server VLAN (20)
     server:
       kind: linux
-      labels: {opt.x: 780, opt.y: 224, opt.role: host, opt.console: bash}
+      labels: {opt.x: 780, opt.y: 140, opt.role: host, opt.console: bash}
       privileged: false            # packetlab baseline: no privileged containers
       network-mode: none           # no management network: the lab can't reach the LAN
       cap-add: [NET_ADMIN, NET_RAW]
@@ -64,7 +64,7 @@ topology:
     # a NAS, also on the server VLAN
     nas:
       kind: linux
-      labels: {opt.x: 780, opt.y: 336, opt.role: host, opt.console: bash}
+      labels: {opt.x: 780, opt.y: 420, opt.role: host, opt.console: bash}
       privileged: false            # packetlab baseline: no privileged containers
       network-mode: none           # no management network: the lab can't reach the LAN
       cap-add: [NET_ADMIN, NET_RAW]

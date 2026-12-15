@@ -31,7 +31,7 @@ topology:
       cap-add: [NET_ADMIN, NET_RAW]
       sysctls: {net.ipv6.conf.all.disable_ipv6: 1, net.ipv6.conf.default.disable_ipv6: 1}
       image: nicolaka/netshoot:v0.16
-      labels: {role: router, opt.x: 780, opt.y: 196, opt.role: router, opt.console: bash}
+      labels: {role: router, opt.x: 780, opt.y: 90, opt.role: router, opt.console: bash}
       binds: [configs/router/udhcpd.conf:/etc/udhcpd.conf]
       exec:
         - ip link set eth1 address 02:00:00:00:10:01
@@ -39,7 +39,7 @@ topology:
         - sh -c 'mkdir -p /var/lib/udhcpd; touch /var/lib/udhcpd/udhcpd.leases; nohup udhcpd -f /etc/udhcpd.conf >/root/udhcpd.log 2>&1 &'   # the DHCP server, from the start
     phone:
       kind: linux
-      labels: {opt.x: 780, opt.y: 252, opt.role: host, opt.console: bash}
+      labels: {opt.x: 780, opt.y: 217, opt.role: host, opt.console: bash}
       privileged: false            # packetlab baseline: no privileged containers
       network-mode: none           # no management network: the lab can't reach the LAN
       cap-add: [NET_ADMIN, NET_RAW]
@@ -50,7 +50,7 @@ topology:
         - ip link set eth1 address 02:00:00:00:10:10
     tv:
       kind: linux
-      labels: {opt.x: 780, opt.y: 308, opt.role: host, opt.console: bash}
+      labels: {opt.x: 780, opt.y: 343, opt.role: host, opt.console: bash}
       privileged: false            # packetlab baseline: no privileged containers
       network-mode: none           # no management network: the lab can't reach the LAN
       cap-add: [NET_ADMIN, NET_RAW]
@@ -61,7 +61,7 @@ topology:
         - ip link set eth1 address 02:00:00:00:10:20
     console:
       kind: linux
-      labels: {opt.x: 780, opt.y: 364, opt.role: host, opt.console: bash}
+      labels: {opt.x: 780, opt.y: 470, opt.role: host, opt.console: bash}
       privileged: false            # packetlab baseline: no privileged containers
       network-mode: none           # no management network: the lab can't reach the LAN
       cap-add: [NET_ADMIN, NET_RAW]

@@ -56,7 +56,7 @@ topology:
     # the media server (port 8096)
     server:
       kind: linux
-      labels: {opt.x: 780, opt.y: 240, opt.role: host, opt.console: bash}
+      labels: {opt.x: 780, opt.y: 180, opt.role: host, opt.console: bash}
       privileged: false            # packetlab baseline: no privileged containers
       network-mode: none           # no management network: the lab can't reach the LAN
       cap-add: [NET_ADMIN, NET_RAW]
@@ -70,7 +70,7 @@ topology:
     # a laptop at home
     laptop:
       kind: linux
-      labels: {opt.x: 780, opt.y: 320, opt.role: host, opt.console: bash}
+      labels: {opt.x: 780, opt.y: 380, opt.role: host, opt.console: bash}
       privileged: false            # packetlab baseline: no privileged containers
       network-mode: none           # no management network: the lab can't reach the LAN
       cap-add: [NET_ADMIN, NET_RAW]

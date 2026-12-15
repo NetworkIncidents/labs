@@ -33,7 +33,7 @@ topology:
         - ip addr add 10.0.22.1/24 dev eth3
     jobs-a:                      # region A's job service: 8 workers
       kind: linux
-      labels: {opt.x: 560, opt.y: 240, opt.role: host, opt.console: bash}
+      labels: {opt.x: 560, opt.y: 180, opt.role: host, opt.console: bash}
       privileged: false            # packetlab baseline: no privileged containers
       network-mode: none           # no management network: the lab can't reach the LAN
       cap-add: [NET_ADMIN, NET_RAW]
@@ -50,7 +50,7 @@ topology:
         - sh -c 'nohup python3 /opt/jobsvc.py jobs-a 8 >/dev/null 2>&1 &'
     jobs-b:                      # region B's job service: 2 workers, sized for its own load
       kind: linux
-      labels: {opt.x: 560, opt.y: 320, opt.role: host, opt.console: bash}
+      labels: {opt.x: 560, opt.y: 380, opt.role: host, opt.console: bash}
       privileged: false            # packetlab baseline: no privileged containers
       network-mode: none           # no management network: the lab can't reach the LAN
       cap-add: [NET_ADMIN, NET_RAW]

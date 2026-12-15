@@ -32,7 +32,7 @@ topology:
       cap-add: [NET_ADMIN, NET_RAW]
       sysctls: {net.ipv6.conf.all.disable_ipv6: 1, net.ipv6.conf.default.disable_ipv6: 1}
       image: nicolaka/netshoot:v0.16
-      labels: {role: router, opt.x: 780, opt.y: 224, opt.role: router, opt.console: bash}
+      labels: {role: router, opt.x: 780, opt.y: 140, opt.role: router, opt.console: bash}
       binds: [configs/router/udhcpd.conf:/lab/udhcpd.conf]
       exec:
         - ip link set eth1 address 02:00:00:00:10:01
@@ -53,7 +53,7 @@ topology:
         - udhcpc -i eth1 -b -x hostname:phone
     tv:
       kind: linux
-      labels: {opt.x: 780, opt.y: 336, opt.role: host, opt.console: bash}
+      labels: {opt.x: 780, opt.y: 420, opt.role: host, opt.console: bash}
       privileged: false            # packetlab baseline: no privileged containers
       network-mode: none           # no management network: the lab can't reach the LAN
       cap-add: [NET_ADMIN, NET_RAW]

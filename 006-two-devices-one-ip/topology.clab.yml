@@ -28,7 +28,7 @@ topology:
     # the NAS: the rightful owner of 10.0.10.30
     nas:
       kind: linux
-      labels: {opt.x: 780, opt.y: 240, opt.role: host, opt.console: bash}
+      labels: {opt.x: 780, opt.y: 180, opt.role: host, opt.console: bash}
       privileged: false            # packetlab baseline: no privileged containers
       network-mode: none           # no management network: the lab can't reach the LAN
       cap-add: [NET_ADMIN, NET_RAW]
@@ -42,7 +42,7 @@ topology:
     # the new printer: has its own web admin page; break.sh gives it the NAS's address too
     printer:
       kind: linux
-      labels: {opt.x: 780, opt.y: 320, opt.role: host, opt.console: bash}
+      labels: {opt.x: 780, opt.y: 380, opt.role: host, opt.console: bash}
       privileged: false            # packetlab baseline: no privileged containers
       network-mode: none           # no management network: the lab can't reach the LAN
       cap-add: [NET_ADMIN, NET_RAW]

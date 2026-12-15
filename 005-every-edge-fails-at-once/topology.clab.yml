@@ -39,7 +39,7 @@ topology:
     # edge proxies: forward visitors to the origin, load the feature file the generator pushes (limit 200)
     edge1:
       kind: linux
-      labels: {opt.x: 780, opt.y: 168, opt.role: host, opt.console: bash}
+      labels: {opt.x: 780, opt.y: 90, opt.role: host, opt.console: bash}
       privileged: false            # packetlab baseline: no privileged containers
       network-mode: none           # no management network: the lab can't reach the LAN
       cap-add: [NET_ADMIN, NET_RAW]
@@ -53,7 +53,7 @@ topology:
         - sh -c 'nohup python3 /opt/lab/proxy.py >/dev/null 2>&1 &'
     edge2:
       kind: linux
-      labels: {opt.x: 780, opt.y: 224, opt.role: host, opt.console: bash}
+      labels: {opt.x: 780, opt.y: 185, opt.role: host, opt.console: bash}
       privileged: false            # packetlab baseline: no privileged containers
       network-mode: none           # no management network: the lab can't reach the LAN
       cap-add: [NET_ADMIN, NET_RAW]
@@ -82,7 +82,7 @@ topology:
     # the origin web server behind the edges
     origin:
       kind: linux
-      labels: {opt.x: 780, opt.y: 336, opt.role: host, opt.console: bash}
+      labels: {opt.x: 780, opt.y: 375, opt.role: host, opt.console: bash}
       privileged: false            # packetlab baseline: no privileged containers
       network-mode: none           # no management network: the lab can't reach the LAN
       cap-add: [NET_ADMIN, NET_RAW]
@@ -96,7 +96,7 @@ topology:
     # the feature-file generator, with the two database replicas it reads (sqlite files in /data)
     gen:
       kind: linux
-      labels: {opt.x: 780, opt.y: 392, opt.role: host, opt.console: bash}
+      labels: {opt.x: 780, opt.y: 470, opt.role: host, opt.console: bash}
       privileged: false            # packetlab baseline: no privileged containers
       network-mode: none           # no management network: the lab can't reach the LAN
       cap-add: [NET_ADMIN, NET_RAW]

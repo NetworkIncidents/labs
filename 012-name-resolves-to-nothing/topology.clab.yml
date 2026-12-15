@@ -27,7 +27,7 @@ topology:
     # the DNS service for homelab.test, with the update API the enactors write to (r53.py, dnsctl)
     dns:
       kind: linux
-      labels: {opt.x: 780, opt.y: 140, opt.role: host, opt.console: bash}
+      labels: {opt.x: 780, opt.y: 90, opt.role: host, opt.console: bash}
       privileged: false            # packetlab baseline: no privileged containers
       network-mode: none           # no management network: the lab can't reach the LAN
       cap-add: [NET_ADMIN, NET_RAW]
@@ -41,7 +41,7 @@ topology:
     # the two load balancers db.homelab.test should point to
     lb1:
       kind: linux
-      labels: {opt.x: 780, opt.y: 196, opt.role: host, opt.console: bash}
+      labels: {opt.x: 780, opt.y: 166, opt.role: host, opt.console: bash}
       privileged: false            # packetlab baseline: no privileged containers
       network-mode: none           # no management network: the lab can't reach the LAN
       cap-add: [NET_ADMIN, NET_RAW]
@@ -53,7 +53,7 @@ topology:
         - sh -c 'cd /srv && nohup python3 -m http.server 80 >/dev/null 2>&1 &'
     lb2:
       kind: linux
-      labels: {opt.x: 780, opt.y: 252, opt.role: host, opt.console: bash}
+      labels: {opt.x: 780, opt.y: 242, opt.role: host, opt.console: bash}
       privileged: false            # packetlab baseline: no privileged containers
       network-mode: none           # no management network: the lab can't reach the LAN
       cap-add: [NET_ADMIN, NET_RAW]
@@ -66,7 +66,7 @@ topology:
     # makes a new plan every second
     planner:
       kind: linux
-      labels: {opt.x: 780, opt.y: 308, opt.role: host, opt.console: bash}
+      labels: {opt.x: 780, opt.y: 318, opt.role: host, opt.console: bash}
       privileged: false            # packetlab baseline: no privileged containers
       network-mode: none           # no management network: the lab can't reach the LAN
       cap-add: [NET_ADMIN, NET_RAW]
@@ -79,7 +79,7 @@ topology:
     # apply plans to the DNS service, independently of each other
     enactor-a:
       kind: linux
-      labels: {opt.x: 780, opt.y: 364, opt.role: host, opt.console: bash}
+      labels: {opt.x: 780, opt.y: 394, opt.role: host, opt.console: bash}
       privileged: false            # packetlab baseline: no privileged containers
       network-mode: none           # no management network: the lab can't reach the LAN
       cap-add: [NET_ADMIN, NET_RAW]
@@ -93,7 +93,7 @@ topology:
         - sh -c 'nohup python3 /opt/lab/enactor.py enactor-a >/dev/null 2>&1 &'
     enactor-b:
       kind: linux
-      labels: {opt.x: 780, opt.y: 420, opt.role: host, opt.console: bash}
+      labels: {opt.x: 780, opt.y: 470, opt.role: host, opt.console: bash}
       privileged: false            # packetlab baseline: no privileged containers
       network-mode: none           # no management network: the lab can't reach the LAN
       cap-add: [NET_ADMIN, NET_RAW]
