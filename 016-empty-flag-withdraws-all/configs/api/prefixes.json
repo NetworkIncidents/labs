@@ -1,0 +1,8 @@
+[
+ {"prefix": "198.51.100.0/26", "customer": "a", "pending_delete": false},
+ {"prefix": "198.51.100.64/26", "customer": "b", "pending_delete": false},
+ {"prefix": "198.51.100.128/26", "customer": "c", "pending_delete": false},
+ {"prefix": "198.51.100.192/26", "customer": "d", "pending_delete": false},
+ {"prefix": "203.0.113.0/25", "customer": "e", "pending_delete": false},
+ {"prefix": "203.0.113.128/25", "customer": "f", "pending_delete": true}
+]

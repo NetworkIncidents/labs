@@ -1,0 +1,53 @@
+{
+  "lab": "empty-flag",
+  "title": "One empty flag",
+  "ends": [
+    [
+      "user",
+      "eth1",
+      "upstream",
+      "eth1"
+    ],
+    [
+      "upstream",
+      "eth2",
+      "edge",
+      "eth1"
+    ],
+    [
+      "edge",
+      "eth2",
+      "web",
+      "eth1"
+    ],
+    [
+      "edge",
+      "eth3",
+      "api",
+      "eth1"
+    ]
+  ],
+  "checks": [
+    {
+      "name": "the Internet has customer a's route",
+      "node": "upstream",
+      "cmd": "vtysh -c \"show ip bgp\"",
+      "expect": "198\\.51\\.100\\.0/26"
+    },
+    {
+      "name": "customer a's site loads",
+      "node": "user",
+      "cmd": "curl -s -m 5 http://198.51.100.10",
+      "expect": "Customer A"
+    },
+    {
+      "name": "the cleanup job won't take the other customers again",
+      "node": "edge",
+      "cmd": "sh -c 'grep -q \"pending_delete\\\"\" /root/cleanup.py 2>/dev/null || echo ok'",
+      "expect": "^ok$"
+    }
+  ],
+  "pings": [
+    "upstream:10.0.12.2"
+  ]
+}

@@ -1,0 +1,38 @@
+# The fault from episode 016, as a packetlab incident (./lab.sh break runs the same inject steps).
+title: Customer a's site is gone from the Internet
+difficulty: 3
+summary: A new job went out, and a customer's site disappeared.
+ticket: TICKET · customer a reports their site is unreachable from the Internet. The edge router's BGP session to
+  upstream is up. A new cleanup job was released on edge this morning. Get customer a back online without bringing
+  back anything that's really due for removal.
+inject:
+- node: edge
+  cmd: pkill -f '^python3 /root/cleanup.py'; rm -f /var/log/cleanup.log; cp /lab/cleanup.py /root/cleanup.py; vtysh
+    -f /etc/frr/frr.conf >/dev/null 2>&1; true
+- node: edge
+  cmd: setsid python3 /root/cleanup.py </dev/null >/dev/null 2>&1 &
+check:
+- name: the Internet has customer a's route
+  node: upstream
+  cmd: vtysh -c "show ip bgp"
+  expect: 198\.51\.100\.0/26
+- name: customer a's site loads
+  node: user
+  cmd: curl -s -m 5 http://198.51.100.10
+  expect: Customer A
+- name: the cleanup job won't take the other customers again
+  node: edge
+  cmd: sh -c 'grep -q "pending_delete\"" /root/cleanup.py 2>/dev/null || echo ok'
+  expect: ^ok$
+hints:
+- On upstream, vtysh -c 'show ip bgp'. Which routes should the Internet have, and which does it have?
+- 'On edge, vtysh -c ''show ip bgp'': is the BGP session up, and what is edge announcing?'
+- Something new is running on edge. Look in /var/log for what it has been doing.
+- On edge, see how the job asks the addressing API (/root/cleanup.py), and ask the same question yourself with wget
+  -qO-. Does the answer match what's in the list?
+explain: 'The cleanup job asks the addressing API for ?pending_delete with no value. The API only filters when the
+  flag has a non-empty value, so an empty one returns every prefix, and the job withdrew all six. Fix: on edge,
+  stop the job (pkill -f cleanup.py), restore the announcements (vtysh -f /etc/frr/frr.conf), give the flag a value
+  in /root/cleanup.py (?pending_delete=true) and start the job again: it withdraws only customer f''s block. Lesson:
+  a job that acts on whatever a query returns should check the answer first; a cleanup handed everything should
+  stop.'

@@ -1,0 +1,30 @@
+# packetlab reads this file and incidents/; ./lab.sh uses the same checks.
+title: One empty flag
+description: 'A provider''s edge router (edge, AS64496) announces six customers'' address blocks to upstream (AS64500,
+  the Internet in this lab) over BGP. A user sits beyond upstream; customer a''s web server (web, 198.51.100.10)
+  is behind edge. The addressing API (api, reached from edge as addressing:8080) keeps the list of customer blocks
+  and which ones are due for removal: only customer f''s is. A new cleanup job on edge (/root/cleanup.py, log /var/log/cleanup.log)
+  is meant to stop announcing blocks that are due for removal.'
+note: 'From Network Incidents episode 016. Video: https://youtu.be/-bqSVs-a7Y0. Your changes last until the lab
+  is redeployed.'
+objectives:
+- 'On upstream, `vtysh -c "show ip bgp"`: the six customer blocks edge announces.'
+- 'From the user, `curl -s http://198.51.100.10`: customer a''s site, through upstream and edge.'
+- 'On edge, `wget -qO- http://addressing:8080/v1/prefixes`: the customer list, and which block is due for removal.'
+network_plus:
+- 5.1 Troubleshooting methodology
+- '2.1 Routing technologies: BGP'
+- 3.1 Change management
+ready:
+- name: 'upstream: vtysh -c "show ip bgp" (1)'
+  node: upstream
+  cmd: vtysh -c "show ip bgp"
+  expect: 203\.0\.113\.128/25
+- name: 'upstream: vtysh -c "show ip bgp" (2)'
+  node: upstream
+  cmd: vtysh -c "show ip bgp"
+  expect: 198\.51\.100\.0/26
+- name: 'user: curl -s -m 2 http://198.51.100.10'
+  node: user
+  cmd: curl -s -m 2 http://198.51.100.10
+  expect: Customer A

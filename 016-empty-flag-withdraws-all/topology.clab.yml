@@ -1,0 +1,69 @@
+# One empty flag: a Network Incidents lab. Start it with ./lab.sh up (see README.md).
+name: empty-flag
+topology:
+  kinds:
+    linux:
+      image: quay.io/frrouting/frr:10.7.1
+  nodes:
+    user:
+      kind: linux
+      labels: {opt.x: 120, opt.y: 280, opt.role: host, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
+      image: nicolaka/netshoot:v0.16
+      exec:
+        - ip addr add 10.0.1.10/24 dev eth1
+        - ip route replace default via 10.0.1.1 dev eth1
+    upstream:
+      kind: linux
+      labels: {opt.x: 340, opt.y: 280, opt.role: router}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW, SYS_ADMIN]
+      binds:
+        - configs/upstream/daemons:/etc/frr/daemons
+        - configs/upstream/frr.conf:/etc/frr/frr.conf
+        - configs/upstream/vtysh.conf:/etc/frr/vtysh.conf
+    edge:
+      kind: linux
+      labels: {opt.x: 560, opt.y: 280, opt.role: router}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW, SYS_ADMIN]
+      binds:
+        - configs/edge/daemons:/etc/frr/daemons
+        - configs/edge/frr.conf:/etc/frr/frr.conf
+        - configs/edge/vtysh.conf:/etc/frr/vtysh.conf
+        - configs/edge/cleanup.py:/lab/cleanup.py
+      exec:
+        - sh -c 'echo "10.0.30.10 addressing" >> /etc/hosts'
+    web:
+      kind: linux
+      labels: {opt.x: 780, opt.y: 180, opt.role: host, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
+      image: nicolaka/netshoot:v0.16
+      binds: [configs/web:/srv]
+      exec:
+        - ip addr add 198.51.100.10/26 dev eth1
+        - ip route replace default via 198.51.100.1 dev eth1
+        - sh -c 'cd /srv && nohup python3 -m http.server 80 >/dev/null 2>&1 &'
+    api:
+      kind: linux
+      labels: {opt.x: 780, opt.y: 380, opt.role: host, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
+      image: nicolaka/netshoot:v0.16
+      binds: [configs/api:/lab]
+      exec:
+        - ip addr add 10.0.30.10/24 dev eth1
+        - ip route replace default via 10.0.30.1 dev eth1
+        - sh -c 'nohup python3 /lab/api.py >/dev/null 2>&1 &'
+  links:
+    - {endpoints: ["user:eth1", "upstream:eth1"], mtu: 1500}
+    - {endpoints: ["upstream:eth2", "edge:eth1"], mtu: 1500}
+    - {endpoints: ["edge:eth2", "web:eth1"], mtu: 1500}
+    - {endpoints: ["edge:eth3", "api:eth1"], mtu: 1500}
