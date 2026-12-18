@@ -1,0 +1,31 @@
+# packetlab reads this file and incidents/; ./lab.sh uses the same checks.
+title: A strange address, and no internet
+description: A home network on one switch. The home router (10.0.10.1) hands out addresses by DHCP; the NAS has
+  a fixed address, 10.0.10.20. The phone and the laptop get theirs when they join.
+note: 'From Network Incidents episode 010. Video: https://youtu.be/IYeL-f-THcE. Your changes last until the lab
+  is redeployed.'
+objectives:
+- 'On the phone and the laptop, `ip -br addr show eth1` and `ip route`: which address and gateway did each one get?'
+- 'On the home router, `dumpleases`: who holds which address?'
+- 'On the switch, `bridge fdb show br0`: which port is each device''s MAC address on?'
+- 'Capture the router''s cable, then on the phone `udhcpc -i eth1 -q -n`: find the four DHCP packets (Discover,
+  Offer, Request, ACK).'
+network_plus:
+- 5.1 Troubleshooting methodology
+- '4.2 Rogue devices and services: DHCP'
+- '3.4 Dynamic addressing: DHCP'
+- '5.5 Command-line tools: ip, ping'
+- '5.5 Device commands: show mac-address-table (the switch''s MAC table)'
+ready:
+- name: 'nas: ip -br addr show eth1'
+  node: nas
+  cmd: ip -br addr show eth1
+  expect: 10\.0\.10\.20/24
+- name: 'phone: ip -br addr show eth1'
+  node: phone
+  cmd: ip -br addr show eth1
+  expect: 10\.0\.10\.\d+/24
+- name: 'laptop: ip -br addr show eth1'
+  node: laptop
+  cmd: ip -br addr show eth1
+  expect: 10\.0\.10\.\d+/24

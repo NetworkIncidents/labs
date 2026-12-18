@@ -1,0 +1,63 @@
+# The fault from episode 010, as a packetlab incident (./lab.sh break runs the same inject steps).
+title: The laptop can't reach the NAS
+difficulty: 2
+summary: The phone reaches the NAS. The laptop has an address nobody here uses.
+ticket: TICKET · since this morning the laptop can't open the NAS (10.0.10.20). It shows a 192.168.1.x address.
+  The phone works fine, and nobody changed the router. Get the laptop back on the home network, and make sure the
+  next device that joins doesn't end up the same way.
+inject:
+- node: router
+  cmd: pkill udhcpd; while pgrep udhcpd >/dev/null; do sleep 0.2; done; rm -f /var/lib/udhcpd/udhcpd.leases /root/udhcpd.log;
+    mkdir -p /var/lib/udhcpd; touch /var/lib/udhcpd/udhcpd.leases; true
+- node: travel
+  cmd: pkill udhcpd; while pgrep udhcpd >/dev/null; do sleep 0.2; done; rm -f /var/lib/udhcpd/udhcpd.leases /root/udhcpd.log;
+    mkdir -p /var/lib/udhcpd; touch /var/lib/udhcpd/udhcpd.leases; true
+- node: phone
+  cmd: pkill -f '[s]leep 4; udhcpc'; pkill udhcpc; pkill zcip; ip -4 addr flush dev eth1; ip route flush dev eth1;
+    true
+- node: laptop
+  cmd: pkill -f '[s]leep 4; udhcpc'; pkill udhcpc; pkill zcip; ip -4 addr flush dev eth1; ip route flush dev eth1;
+    true
+- node: sw
+  cmd: ip link set eth5 up; ip link set br0 type bridge fdb_flush; true
+- node: router
+  cmd: setsid udhcpd -f /etc/udhcpd.conf > /root/udhcpd.log 2>&1 < /dev/null &
+- node: phone
+  cmd: sleep 1; udhcpc -i eth1 -q -n -x hostname:phone
+  timeout: 30
+- node: travel
+  cmd: setsid udhcpd -f -a 0 /etc/udhcpd.conf > /root/udhcpd.log 2>&1 < /dev/null &
+- node: laptop
+  cmd: sleep 1; udhcpc -i eth1 -q -n -x hostname:laptop; ip neigh flush dev eth1; true
+  timeout: 30
+check:
+- name: the laptop has a 10.0.10 address
+  node: laptop
+  cmd: ip -br addr show eth1
+  expect: 10\.0\.10\.\d+/24
+- name: the laptop reaches the NAS
+  node: laptop
+  cmd: ping -c 2 -W 1 10.0.10.20
+  expect: ' 0% packet loss'
+- name: the home router leased the laptop its address
+  node: router
+  cmd: dumpleases
+  expect: \blaptop\b
+- name: the next device gets its address from the home router
+  node: phone
+  cmd: udhcpc -i eth1 -n -q -t 3 -T 2 -s /bin/true 2>&1
+  expect: obtained from 10\.0\.10\.1\b
+hints:
+- On the laptop, ip -br addr show eth1 and ip route. Is 192.168.1.x this network? Then who gave the laptop that
+  address and gateway?
+- 'On the home router, dumpleases: does it know about the laptop at all? Then ping the laptop''s gateway and read
+  ip neigh on the laptop: whose MAC address answers?'
+- 'The switch knows which port every MAC address is on: on sw, bridge fdb show br0. Which port has that MAC, and
+  what''s plugged in there?'
+explain: 'Two DHCP servers answer on the same network: the home router (10.0.10.1) and an old travel router behind
+  the TV (192.168.1.1, MAC 02:00:00:00:99:01, on the switch''s port eth5) with its DHCP server still on. A device
+  takes the first offer it hears, and the travel router answers first, so the laptop got 192.168.1.x with gateway
+  192.168.1.1 and can''t reach anything on 10.0.10.0/24. Fix: unplug the travel router (on sw: `ip link set eth5
+  down`, or unplug its cable on the map) or turn its DHCP server off (on travel: `pkill udhcpd`), then on the laptop
+  ask again (`udhcpc -i eth1 -n`). Lesson: one DHCP server per network; managed switches can block the others (DHCP
+  snooping).'

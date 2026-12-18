@@ -1,0 +1,83 @@
+# A strange address, and no internet: a Network Incidents lab. Start it with ./lab.sh up (see README.md).
+name: rogue-dhcp
+topology:
+  nodes:
+    laptop:
+      kind: linux
+      labels: {opt.x: 120, opt.y: 280, opt.role: host, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
+      sysctls: {net.ipv6.conf.all.disable_ipv6: 1, net.ipv6.conf.default.disable_ipv6: 1}
+      image: nicolaka/netshoot:v0.16
+      binds: [configs/clients:/etc/udhcpc, configs/clients/udhcpc.script:/usr/share/udhcpc/default.script]
+      exec:
+        - ip link set eth1 address 02:00:00:00:10:30
+        - sh -c '(sleep 4; udhcpc -i eth1 -q -n -t 10 -T 2 -x hostname:laptop) >/dev/null 2>&1 &'   # its lease, at deploy
+    sw:
+      kind: linux
+      labels: {opt.x: 450, opt.y: 280, opt.role: switch, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
+      sysctls: {net.ipv6.conf.all.disable_ipv6: 1, net.ipv6.conf.default.disable_ipv6: 1}
+      image: nicolaka/netshoot:v0.16
+      exec:
+        - ip link add br0 type bridge
+        - sh -c 'for p in eth1 eth2 eth3 eth4 eth5; do ip link set $p master br0; done'
+        - ip link set br0 up
+    router:
+      kind: linux
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
+      sysctls: {net.ipv6.conf.all.disable_ipv6: 1, net.ipv6.conf.default.disable_ipv6: 1}
+      image: nicolaka/netshoot:v0.16
+      labels: {role: router, opt.x: 780, opt.y: 90, opt.role: router, opt.console: bash}
+      binds: [configs/router/udhcpd.conf:/etc/udhcpd.conf]
+      exec:
+        - ip link set eth1 address 02:00:00:00:10:01
+        - ip addr add 10.0.10.1/24 dev eth1
+        - sh -c 'mkdir -p /var/lib/udhcpd; touch /var/lib/udhcpd/udhcpd.leases; nohup udhcpd -f /etc/udhcpd.conf >/root/udhcpd.log 2>&1 &'   # the DHCP server, from the start
+    nas:
+      kind: linux
+      labels: {opt.x: 780, opt.y: 217, opt.role: host, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
+      sysctls: {net.ipv6.conf.all.disable_ipv6: 1, net.ipv6.conf.default.disable_ipv6: 1}
+      image: nicolaka/netshoot:v0.16
+      exec:
+        - ip link set eth1 address 02:00:00:00:10:20
+        - ip addr add 10.0.10.20/24 dev eth1
+        - ip route replace default via 10.0.10.1 dev eth1
+    phone:
+      kind: linux
+      labels: {opt.x: 780, opt.y: 343, opt.role: host, opt.console: bash}
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
+      sysctls: {net.ipv6.conf.all.disable_ipv6: 1, net.ipv6.conf.default.disable_ipv6: 1}
+      image: nicolaka/netshoot:v0.16
+      binds: [configs/clients:/etc/udhcpc, configs/clients/udhcpc.script:/usr/share/udhcpc/default.script]
+      exec:
+        - ip link set eth1 address 02:00:00:00:10:10
+        - sh -c '(sleep 4; udhcpc -i eth1 -q -n -t 10 -T 2 -x hostname:phone) >/dev/null 2>&1 &'    # its lease, at deploy
+    travel:
+      kind: linux
+      privileged: false            # packetlab baseline: no privileged containers
+      network-mode: none           # no management network: the lab can't reach the LAN
+      cap-add: [NET_ADMIN, NET_RAW]
+      sysctls: {net.ipv6.conf.all.disable_ipv6: 1, net.ipv6.conf.default.disable_ipv6: 1}
+      image: nicolaka/netshoot:v0.16
+      labels: {role: router, opt.x: 780, opt.y: 470, opt.role: router, opt.console: bash}
+      binds: [configs/travel/udhcpd.conf:/etc/udhcpd.conf]
+      exec:
+        - ip link set eth1 address 02:00:00:00:99:01
+        - ip addr add 192.168.1.1/24 dev eth1
+  links:
+    - {endpoints: ["laptop:eth1", "sw:eth1"], mtu: 1500}
+    - {endpoints: ["sw:eth2", "router:eth1"], mtu: 1500}
+    - {endpoints: ["sw:eth3", "nas:eth1"], mtu: 1500}
+    - {endpoints: ["sw:eth4", "phone:eth1"], mtu: 1500}
+    - {endpoints: ["sw:eth5", "travel:eth1"], mtu: 1500}

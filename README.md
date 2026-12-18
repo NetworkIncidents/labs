@@ -16,6 +16,7 @@ Install Docker and containerlab first: https://networkincidents.ca/run-the-labs/
 | [007 · Some devices reach the NAS, some can't](007-some-devices-reach-it/) | https://youtu.be/GHnEIYSB8rs |
 | [008 · New devices can't connect](008-new-devices-cant-connect/) | https://youtu.be/3qHZXKZ8h3k |
 | [009 · OSPF stuck in Exchange](009-ospf-exstart/) | https://youtu.be/QgCYu0Gz1CQ |
+| [010 · A strange address, and no internet](010-wrong-address-no-internet/) | https://youtu.be/IYeL-f-THcE |
 | [012 · A name that resolves to nothing](012-name-resolves-to-nothing/) | https://youtu.be/9TRUjkbSCUc |
 | [013 · After an automated policy change](013-route-leak-one-line/) | https://youtu.be/31cBmA9SZQI |
 | [014 · Every clock agrees on 2006](014-clocks-agree-on-2006/) | https://youtu.be/RxSKxE_NDV4 |
